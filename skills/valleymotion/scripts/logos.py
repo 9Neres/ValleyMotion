@@ -18,7 +18,7 @@ L = N / '@iconify-json/logos/icons.json'
 SI = N / 'simple-icons/icons'
 if not (L.exists() and SI.exists()):
     r = subprocess.run(
-        ['npm', 'i', '--no-audit', '--no-fund', '@iconify-json/logos', 'simple-icons'],
+        ['npm', 'i', '--no-audit', '--no-fund', '@iconify-json/logos@1.2.21', 'simple-icons@16.41.0'],
         capture_output=True,
         text=True,
     )
