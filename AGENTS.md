@@ -78,3 +78,14 @@ python3 $S/voz.py mixar base.mp4 tratada.wav final.mp4 --musica trilha.wav
 - Depois de mexer no motor, renderize um dos exemplos de `skills/valleymotion/assets` e olhe os quadros.
 - Mudou comando ou opção? Atualize este arquivo.
 - Não envie `node_modules`, modelos de voz, gravações de pessoas nem credenciais.
+- `README.md` e `README.en.md` dizem a mesma coisa. Mudou um, mude o outro.
+- O começo do `SKILL.md` é a vitrine no skills.sh. Mantenha a apresentação e os exemplos de pedido no topo.
+- A `description` do `SKILL.md` tem limite de 1024 caracteres e não pode ter dois-pontos seguido de espaço.
+
+## Versões
+
+Não crie versão na mão. A cada envio para a `main` que muda a skill, `.github/workflows/publicar.yml` testa o projeto, calcula a versão pelos prefixos dos commits (`feat` sobe o número do meio; `fix`, `refactor` e `perf` sobem o último) e cria a Release com dois arquivos: `valleymotion.skill` e `valleymotion-openai.zip`.
+
+O `plugin.json` fica sem `version` de propósito: assim o diretório do Claude trata cada commit como versão nova. O ZIP da OpenAI recebe o número na hora.
+
+Para testar antes de enviar: `python3 .github/verificar.py`.

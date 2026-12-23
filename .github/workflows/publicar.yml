@@ -1,0 +1,85 @@
+name: Verificar e publicar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-${{ github.ref }}
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q playwright numpy
+          python -m playwright install --with-deps chromium
+      - name: Conferir textos, scripts e render
+        run: python .github/verificar.py
+
+  publicar:
+    needs: verificar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Calcular a versão pelos commits
+        id: v
+        run: |
+          ultima=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          git log ${ultima:+$ultima..HEAD} --no-merges --format=%s -- skills .claude-plugin > commits.txt
+          IFS=. read -r a b c <<< "${ultima#v}"
+          if [ -z "$ultima" ]; then nova=0.1.0
+          elif grep -qE '^feat(\(.+\))?!?:' commits.txt; then nova="$a.$((b + 1)).0"
+          elif grep -qE '^(fix|refactor|perf)(\(.+\))?!?:' commits.txt; then nova="$a.$b.$((c + 1))"
+          else echo 'Nada novo na skill: sem versão desta vez.'; exit 0
+          fi
+          echo "nova=$nova" >> "$GITHUB_OUTPUT"
+      - name: Montar os pacotes
+        if: steps.v.outputs.nova
+        env:
+          NOVA: ${{ steps.v.outputs.nova }}
+        run: |
+          mkdir -p saida/openai/.claude-plugin
+          cp LICENSE NOTICE skills/valleymotion/
+          (cd skills && zip -qr ../saida/valleymotion.skill valleymotion)
+          cp -r skills assets README.md README.en.md LICENSE NOTICE saida/openai/
+          jq --arg v "$NOVA" '. + {version: $v}' .claude-plugin/plugin.json > saida/openai/.claude-plugin/plugin.json
+          (cd saida/openai && zip -qr ../valleymotion-openai.zip .)
+      - name: Criar a Release
+        if: steps.v.outputs.nova
+        env:
+          NOVA: ${{ steps.v.outputs.nova }}
+        run: |
+          {
+            echo '## O que mudou'
+            grep -E '^(feat|fix|refactor|perf)' commits.txt | sed -E 's/^/- /'
+            echo
+            echo '## Como atualizar'
+            echo '```bash'
+            echo 'npx skills update valleymotion -g'
+            echo '```'
+          } > notas.md
+          gh release create "v$NOVA" saida/valleymotion.skill saida/valleymotion-openai.zip \
+            --target "$GITHUB_SHA" --title "ValleyMotion $NOVA" --notes-file notas.md

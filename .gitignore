@@ -6,3 +6,6 @@ __pycache__/
 teste/
 /r/
 *.wav
+saida/
+notas.md
+commits.txt
