@@ -1,5 +1,6 @@
 ---
 name: valleymotion
+license: Apache-2.0
 description: Edita vídeos e cria motion graphics para redes sociais (Instagram, TikTok, LinkedIn e X/Twitter). Pega vídeo filmado, gravação de tela, fotos, prints ou só uma ideia e entrega um MP4 pronto para postar, com cortes no ritmo, filtro de cinema, legenda animada, transições, tipografia, câmera, rabiscos, telas e logos de apps e 3D quando merece. Serve para reels, anúncios, lançamentos, teasers de app ou produto, tutoriais, vlogs, vídeos explicativos, retrospectivas de fotos, vinhetas e capas. Tudo por código, num estilo fixo, com trilha e efeitos sonoros como apoio. Usa Blender só quando já está instalado. Use sempre que o usuário pedir para editar, cortar, legendar ou dar estilo a um vídeo, ou pedir motion, motion graphics, reel, TikTok, vídeo para LinkedIn ou X, animação, tipografia animada ou capa de vídeo, ou citar ValleyMotion, mesmo sem pedir a skill. Não use para pedidos só de áudio, como criar música, locução ou podcast.
 ---
 

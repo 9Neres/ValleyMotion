@@ -113,6 +113,7 @@ O padrão visual está em [estilo-da-casa.md](./skills/valleymotion/references/e
 ValleyMotion
 ├── README.md
 ├── AGENTS.md                  comandos e regras para a IA que abrir o projeto
+├── LICENSE e NOTICE           licença Apache 2.0 e créditos
 ├── assets                     banner do README
 └── skills/valleymotion
     ├── SKILL.md               fluxo que o agente segue
@@ -131,3 +132,7 @@ ValleyMotion
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Tempo de cada palavra, para a legenda |
 | [Fontsource](https://fontsource.org/) | Fontes dos exemplos |
 | [Iconify](https://iconify.design/) e [Simple Icons](https://simpleicons.org/) | Logos em SVG |
+
+## Licença
+
+[Apache 2.0](./LICENSE). Você pode usar, modificar e distribuir, inclusive em trabalho comercial, desde que mantenha a licença e os créditos do arquivo [NOTICE](./NOTICE). Os vídeos que você criar são seus.
