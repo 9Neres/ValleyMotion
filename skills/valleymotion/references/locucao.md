@@ -12,8 +12,8 @@ Leia só quando houver áudio gravado ou alguém falando no vídeo. A voz define
 7. **Transcrever o vídeo final** e comparar com a voz cortada: confirma sincronia e se a fala continua inteligível sobre os efeitos.
 
 ## Som da voz
-Alvo: corpo forte em 250-500 Hz, queda suave acima de 1 kHz, quase nada abaixo de 80 Hz, nível que varia pouco (cerca de 2 dB de um segundo para outro), sem eco. É voz **perto**, conversada.
-`voz.py tratar voz.wav tratada.wav` faz isso: corta o ronco, reduz ruído, encorpa, abre a presença em 3 kHz, segura o "s" e nivela. `--ruido 0` se a gravação já é limpa; `--estilo natural` se ficou abafada.
+Alvo: voz **clara e perto**, conversada, que se entende no alto-falante do celular. Pouco grave embolado em 200-600 Hz, presença em 2-4 kHz, quase nada abaixo de 80 Hz, nível que varia pouco (cerca de 2 dB de um segundo para outro), sem eco.
+`voz.py tratar voz.wav tratada.wav` faz isso: corta o ronco, tira o que abafa, abre a presença, segura o "s" e nivela. `--estilo perto` se a voz é fina e pede corpo; `--estilo natural` se ficou aguda demais; `--ruido 10` só se a gravação não passou pelo `limpar`.
 **Ruído e eco:** `limpar` usa o DeepFilterNet (`deep-filter`) quando o usuário já tem o programa; sem ele, cai num filtro mais simples e avisa. Não baixe nem execute o programa por conta própria. O eco padrão é 8 dB; acima de 10, palavras começam a sumir, então compare a transcrição antes e depois. Voz seca ou artificial: `--eco 4`.
 Peça ao usuário para gravar: microfone a um palmo, sala com tecido, uma frase por fôlego, como quem conta a um amigo. A limpeza encurta o eco comum de quarto e sala, mas não conserta cômodo vazio.
 **Sem gravação:** não invente narração. Faça o vídeo com texto na tela e trilha, ou peça ao usuário para gravar. Não imite a voz de uma pessoa.

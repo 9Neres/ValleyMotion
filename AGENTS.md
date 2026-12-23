@@ -33,7 +33,7 @@ Rode dentro da pasta do filme. `S` é o caminho dos scripts: `S=<repositório>/s
 | `python3 $S/trilha.py trilha.wav --dur 30 --estilo cinema` | Cria uma trilha de 30 segundos. |
 | `python3 $S/voz.py limpar gravacao.m4a limpa.wav` | Tira ruído e eco da gravação, sem mudar a duração. |
 | `python3 $S/voz.py cortar limpa.wav voz.wav` | Tira respiros e pausas da gravação. |
-| `python3 $S/voz.py tratar voz.wav tratada.wav` | Limpa, encorpa e nivela a voz. |
+| `python3 $S/voz.py tratar voz.wav tratada.wav` | Clareia e nivela a voz. `--estilo perto` encorpa voz fina. |
 | `python3 $S/voz.py palavras voz.wav palavras.json --modelo PASTA` | Mede o instante de cada palavra. |
 | `python3 $S/voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav` | Junta voz, trilha e efeitos. |
 | `python3 $S/blender3d.py --checar` | Diz se há Blender instalado. |

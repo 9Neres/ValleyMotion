@@ -3,7 +3,7 @@
 voz.py limpar gravacao.m4a limpa.wav [--eco 8] [--denoiser CAMINHO]   tira ruído e eco sem mudar a duração; usa o deep-filter se já estiver instalado
 voz.py cortar gravacao.m4a voz.wav [--vel 1.1] [--limiar -41] [--pausa .12]
 voz.py palavras voz.wav palavras.json --modelo PASTA   (grava também dados.js com W e VOZ; sherpa-onnx, modelo transducer NeMo com pontuação)
-voz.py tratar voz.wav tratada.wav [--estilo perto|natural] [--ruido 10]     som de locução próxima: limpa, encorpa e nivela
+voz.py tratar voz.wav tratada.wav [--estilo claro|perto|natural] [--ruido 0]     som de locução próxima: clareia, segura o "s" e nivela
 voz.py mixar filme.mp4 voz.wav final.mp4 [--musica trilha.wav] [--fundo .45] [--abaixa 11] [--sfx .8]
    com --musica: a trilha fica baixa sob a fala e sobe sozinha nas pausas de 0,6 s ou mais"""
 
@@ -38,8 +38,8 @@ q.add_argument('--sfx', type=float, default=0.8)
 q = s.add_parser('tratar')
 q.add_argument('ent')
 q.add_argument('sai')
-q.add_argument('--estilo', choices=['perto', 'natural'], default='perto')
-q.add_argument('--ruido', type=float, default=10)
+q.add_argument('--estilo', choices=['claro', 'perto', 'natural'], default='claro')
+q.add_argument('--ruido', type=float, default=0, help='redução extra, só se a gravação não passou pelo limpar')
 A = a.parse_args()
 T = pathlib.Path(tempfile.mkdtemp())
 ff = lambda *x: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *map(str, x)], check=True)
@@ -228,12 +228,13 @@ elif A.c == 'palavras':
     )  # para o film.html
     print(' '.join(f'{w}@{t}' for t, w in W))
 elif A.c == 'tratar':
-    # alvo: energia forte em 250-500 Hz, queda suave acima de 1 kHz, quase nada abaixo de 80 Hz, nível constante
-    eq = (
-        'equalizer=f=220:t=q:w=1:g=2,equalizer=f=430:t=q:w=1.2:g=-1.5,equalizer=f=3300:t=q:w=1:g=2.5,highshelf=f=9500:g=-2.5'
-        if A.estilo == 'perto'
-        else 'equalizer=f=300:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1:g=1.5'
-    )
+    # claro: tira o grave que abafa e abre 2-4 kHz, onde a fala se entende. perto: encorpa voz fina. natural: quase nada.
+    eq = {
+        'claro': 'equalizer=f=150:t=q:w=1:g=-2.5,equalizer=f=320:t=q:w=1:g=-4,equalizer=f=600:t=q:w=1.2:g=-2,equalizer=f=2200:t=q:w=1:g=4,equalizer=f=3800:t=q:w=1:g=5,highshelf=f=8500:g=4',
+        'perto': 'equalizer=f=220:t=q:w=1:g=2,equalizer=f=430:t=q:w=1.2:g=-1.5,equalizer=f=3300:t=q:w=1:g=2.5,highshelf=f=9500:g=-2.5',
+        'natural': 'equalizer=f=300:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1:g=1.5',
+    }[A.estilo]
+    sibilo = 0.55 if A.estilo == 'claro' else 0.35  # mais agudo pede mais controle do "s"
     ff(
         '-i',
         A.ent,
@@ -241,7 +242,7 @@ elif A.c == 'tratar':
         f'aformat=channel_layouts=mono,highpass=f=80:p=2,'
         + (f'afftdn=nr={A.ruido}:nf=-45,' if A.ruido > 0 else '')
         + eq
-        + ',deesser=i=0.35:m=0.5:f=0.5,acompressor=threshold=-22dB:ratio=3:attack=6:release=110:makeup=2,acompressor=threshold=-12dB:ratio=6:attack=2:release=60,loudnorm=I=-16:TP=-1.5:LRA=5',
+        + f',deesser=i={sibilo}:m=0.5:f=0.5,acompressor=threshold=-22dB:ratio=3:attack=6:release=110:makeup=2,acompressor=threshold=-12dB:ratio=6:attack=2:release=60,loudnorm=I=-16:TP=-1.5:LRA=5',
         '-ar',
         48000,
         A.sai,
