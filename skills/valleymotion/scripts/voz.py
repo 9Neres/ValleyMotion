@@ -4,8 +4,8 @@ voz.py limpar gravacao.m4a limpa.wav [--eco 8] [--denoiser CAMINHO]   tira ruíd
 voz.py cortar gravacao.m4a voz.wav [--vel 1.1] [--limiar -41] [--pausa .12]
 voz.py palavras voz.wav palavras.json --modelo PASTA   (grava também dados.js com W e VOZ; sherpa-onnx, modelo transducer NeMo com pontuação)
 voz.py tratar voz.wav tratada.wav [--estilo claro|perto|natural] [--ruido 0]     som de locução próxima: clareia, segura o "s" e nivela
-voz.py mixar filme.mp4 voz.wav final.mp4 [--musica trilha.wav] [--fundo .45] [--abaixa 11] [--sfx .8]
-   com --musica: a trilha fica baixa sob a fala e sobe sozinha nas pausas de 0,6 s ou mais"""
+voz.py mixar filme.mp4 voz.wav final.mp4 [--musica trilha.wav] [--fundo .45] [--abaixa 16] [--sfx .5]
+   com --musica: a voz fica na frente; trilha e efeitos abrem espaço para ela e só sobem nas pausas de 0,6 s ou mais"""
 
 import argparse, json, os, shutil, subprocess, sys, tempfile, wave, pathlib, glob
 import numpy as np
@@ -33,8 +33,8 @@ q.add_argument('voz')
 q.add_argument('sai')
 q.add_argument('--fundo', type=float, default=0.45)
 q.add_argument('--musica')
-q.add_argument('--abaixa', type=float, default=11)
-q.add_argument('--sfx', type=float, default=0.8)
+q.add_argument('--abaixa', type=float, default=16)
+q.add_argument('--sfx', type=float, default=0.5)
 q = s.add_parser('tratar')
 q.add_argument('ent')
 q.add_argument('sai')
@@ -295,9 +295,26 @@ elif A.musica:
     k = np.concatenate([np.linspace(0, 1, 40), np.linspace(1, 0, 25)])
     k /= k.sum()
     g = np.clip(np.convolve(np.pad(g, 40, 'edge'), k, 'same')[40:-40], 0, 1)
-    G = np.interp(np.arange(N), np.arange(n) * h, 10 ** (-A.abaixa * (1 - g) / 20))
-    fg = np.interp(np.arange(N), np.arange(n) * h, 10 ** (-3 * (1 - g) / 20))
-    y = v + m * G[:, None] + fx * fg[:, None]
+    fala = 1 - np.interp(np.arange(N), np.arange(n) * h, g)[:, None]
+    fq = np.fft.rfftfreq(N, 1 / SR)
+    lado = lambda c, s: 1 / (1 + (np.maximum(fq, 1) / c) ** (4 * s))
+    faixa = (lado(900, -1) * lado(4500, 1))[:, None]  # 900-4500 Hz: onde a fala se entende
+    na_faixa = lambda x: np.fft.irfft(np.fft.rfft(x, axis=0) * faixa, N, axis=0)
+
+    def fundo(x, db, buraco):  # sob a fala: mais baixo e com um vão na faixa dela
+        return (x - na_faixa(x) * fala * buraco) * 10 ** (-db * fala / 20)
+
+    m = fundo(m, A.abaixa, 0.6)
+    fx = fundo(fx, 5, 0.45)
+    pico = np.abs(fx).max(1)
+    fx *= np.minimum(1, (0.16 + (pico - 0.16) * 0.3) / np.maximum(pico, 1e-9))[:, None]  # impacto não encobre palavra
+    y = v + m + fx
+    sob = fala[:, 0] > 0.95
+    if sob.any():
+        nivel = lambda x: 10 * np.log10((x[sob] ** 2).mean() + 1e-12)
+        folga = nivel(v) - nivel(m + fx)
+        aviso = '' if folga >= 9 else '  ATENÇÃO: suba --abaixa ou baixe --sfx'
+        print(f'voz {folga:.0f} dB acima do fundo (alvo: 10 ou mais){aviso}')
     y /= max(1, np.abs(y).max())
     w = wave.open(str(T / 'm.wav'), 'wb')
     w.setparams((2, 2, SR, 0, 'NONE', ''))

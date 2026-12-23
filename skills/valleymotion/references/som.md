@@ -22,8 +22,8 @@ Três camadas, nesta ordem de importância: **voz**, **trilha**, **efeitos**. O 
 Música conhecida precisa de licença, ou é posta no app do Instagram depois: entregue uma versão só com voz e efeitos.
 
 ## Mixagem
-`voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav [--abaixa 11] [--sfx .8]`
-A trilha fica 11 dB abaixo do seu nível cheio sob a voz e sobe sozinha em pausas de 0,6 s ou mais. Renderize a imagem com `--no-base`.
+`voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav [--abaixa 16] [--sfx .5]`
+**A voz é o centro; o resto é suporte.** Sob a fala, a trilha fica 16 dB abaixo do nível cheio, e trilha e efeitos perdem força entre 900 e 4500 Hz, onde a fala se entende. Tudo sobe sozinho em pausas de 0,6 s ou mais. O comando mostra a folga da voz: mire 10 dB ou mais. Abaixo de 9, suba `--abaixa` ou reduza `--sfx`; se a sobra vem de um impacto (`queda`, `boom`), baixe o `gain` dele. Renderize a imagem com `--no-base`.
 
 ## Paleta padrão (5 a 7 sons)
 `sopro` toda mudança de cena · `clique` corte de foto · `queda` virada ou revelação · `risco` rabisco · `pop` elemento que nasce · `tick` lista e contagem · `swell` + `subdrop` abertura da montagem.
