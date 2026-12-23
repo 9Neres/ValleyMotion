@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Locução para o filme: corta respiros, mede palavras e mixa.
+"""Locução para o filme: limpa a gravação, corta respiros, mede palavras e mixa.
+voz.py limpar gravacao.m4a limpa.wav [--eco 8] [--denoiser CAMINHO]   tira ruído e eco sem mudar a duração; usa o deep-filter se já estiver instalado
 voz.py cortar gravacao.m4a voz.wav [--vel 1.1] [--limiar -41] [--pausa .12]
 voz.py palavras voz.wav palavras.json --modelo PASTA   (grava também dados.js com W e VOZ; sherpa-onnx, modelo transducer NeMo com pontuação)
 voz.py tratar voz.wav tratada.wav [--estilo perto|natural] [--ruido 10]     som de locução próxima: limpa, encorpa e nivela
 voz.py mixar filme.mp4 voz.wav final.mp4 [--musica trilha.wav] [--fundo .45] [--abaixa 11] [--sfx .8]
    com --musica: a trilha fica baixa sob a fala e sobe sozinha nas pausas de 0,6 s ou mais"""
 
-import argparse, json, subprocess, sys, tempfile, wave, pathlib, glob
+import argparse, json, os, shutil, subprocess, sys, tempfile, wave, pathlib, glob
 import numpy as np
 
 a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
 s = a.add_subparsers(dest='c', required=True)
+q = s.add_parser('limpar')
+q.add_argument('ent')
+q.add_argument('sai')
+q.add_argument('--eco', type=float, default=8, help='quanto a cauda do eco pode baixar, em dB; 0 desliga')
+q.add_argument('--denoiser', help='executável deep-filter; sem isso, procura em DEEP_FILTER e no PATH')
 q = s.add_parser('cortar')
 q.add_argument('ent')
 q.add_argument('sai')
@@ -52,7 +58,68 @@ dur = lambda f: float(
         text=True,
     ).stdout
 )
-if A.c == 'cortar':
+
+
+def gravar(x, f, sr=48000):
+    x = np.atleast_2d(x.T).T
+    w = wave.open(str(f), 'wb')
+    w.setparams((x.shape[1], 2, sr, 0, 'NONE', ''))
+    w.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
+    w.close()
+
+
+def tirar_eco(x, sr, piso, n=2048):
+    """Estima a cauda da sala pelo que soou 50 ms antes e atenua só ela, até `piso` dB."""
+    passo = n // 4
+    j = np.sin(np.pi * np.arange(n) / n) ** 2
+    y = np.concatenate([np.zeros(n), x, np.zeros(2 * n)])
+    q = (len(y) - n) // passo + 1
+    Z = np.stack([np.fft.rfft(y[i * passo : i * passo + n] * j) for i in range(q)])
+    pot = np.abs(Z) ** 2
+    suave = pot.copy()
+    for i in range(1, q):
+        suave[i] = 0.72 * suave[i - 1] + 0.28 * pot[i]
+    rt = np.interp(np.fft.rfftfreq(n, 1 / sr), [0, 300, 1000, 4000, 24000], [0.42, 0.40, 0.36, 0.30, 0.22])
+    d = round(0.05 * sr / passo)
+    cauda = np.zeros_like(pot)
+    cauda[d:] = suave[:-d] * np.exp(-6 * np.log(10) / rt * 0.05)
+    ganho = np.sqrt(np.clip(1 - cauda / np.maximum(pot, 1e-12), 10 ** (-piso / 10), 1))
+    for eixo, r in ((0, 1), (1, 2)):  # sem isso, a atenuação borbulha
+        largo = np.pad(ganho, [(r, r) if e == eixo else (0, 0) for e in (0, 1)], 'edge')
+        ganho = sum(np.take(largo, range(k, k + ganho.shape[eixo]), eixo) for k in range(2 * r + 1)) / (2 * r + 1)
+    out, peso = np.zeros(len(y)), np.zeros(len(y))
+    for i in range(q):
+        p = slice(i * passo, i * passo + n)
+        out[p] += np.fft.irfft(Z[i] * ganho[i], n) * j
+        peso[p] += j**2
+    return (out / np.maximum(peso, 1e-6))[n : n + len(x)]
+
+
+if A.c == 'limpar':
+    SR = 48000
+    ff('-i', A.ent, '-vn', '-ac', 1, '-ar', SR, T / 'voz.wav')
+    dn = A.denoiser or os.environ.get('DEEP_FILTER') or shutil.which('deep-filter')
+    if dn:
+        if not shutil.which(dn):
+            sys.exit(f'Denoiser não encontrado: {dn}')
+        r = subprocess.run([dn, '-D', '-o', str(T / 'dn'), str(T / 'voz.wav')], capture_output=True, text=True)
+        limpa = T / 'dn/voz.wav'
+        if r.returncode or not limpa.exists():
+            sys.exit('O deep-filter falhou: ' + (r.stderr or r.stdout)[-400:])
+        como = 'deep-filter'
+    else:
+        limpa = T / 'simples.wav'
+        ff('-i', T / 'voz.wav', '-af', 'afftdn=nr=8:nf=-50', limpa)
+        como = 'filtro simples do FFmpeg (sem deep-filter instalado)'
+    abrir = lambda f: np.frombuffer(wave.open(str(f)).readframes(-1), np.int16) / 32768.0
+    n = len(abrir(T / 'voz.wav'))
+    x = abrir(limpa)[:n]
+    x = np.pad(x, (0, n - len(x)))  # o deep-filter come alguns milissegundos do fim
+    if A.eco > 0:
+        x = tirar_eco(x, SR, A.eco)
+    gravar(x, A.sai)
+    print(f'{A.sai}: ruído com {como}; ' + (f'eco até -{A.eco:g} dB' if A.eco > 0 else 'eco intacto'))
+elif A.c == 'cortar':
     SR = 48000
     x = ler(A.ent, SR)
     h = 480

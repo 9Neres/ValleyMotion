@@ -128,7 +128,7 @@ python3 <skill>/scripts/render.py film.html filme.mp4 [--music trilha.mp3 | --no
 python3 <skill>/scripts/render.py film.html novo.mp4 --som-em filme.mp4   # troca só o som, em segundos
 ```
 
-Vídeo filmado: `scripts/clipe.py ver | cortar`. Fala gravada: `scripts/voz.py cortar | tratar | palavras | mixar`. Trilha: `scripts/trilha.py`. Capa: `scripts/capa.py capa.html capa.png`. Logos oficiais: `scripts/logos.py github notion --sai logos`.
+Vídeo filmado: `scripts/clipe.py ver | cortar`. Fala gravada: `scripts/voz.py limpar | cortar | tratar | palavras | mixar`. Trilha: `scripts/trilha.py`. Capa: `scripts/capa.py capa.html capa.png`. Logos oficiais: `scripts/logos.py github notion --sai logos`.
 
 Requer Python com `playwright` e `numpy`, Chromium e `ffmpeg`. Blender é opcional.
 
