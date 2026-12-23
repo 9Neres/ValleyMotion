@@ -9,11 +9,11 @@
 
 # ValleyMotion
 
-Skill de agente para criar vídeos de forma rápida para as redes sociais: Instagram, TikTok, LinkedIn e X (Twitter).
+Skill de agente para edição de vídeo e motion graphics. A ideia é gerar de forma rápida vídeos para as redes sociais: Instagram, TikTok, LinkedIn e X (Twitter).
 
-Você manda uma ideia, um texto ou a gravação da sua voz. O agente faz o roteiro, a animação, a legenda, a trilha e os efeitos sonoros, e entrega um MP4 pronto para postar. Serve para reels, anúncios, lançamentos, teasers de app, vídeos explicativos e retrospectivas de fotos.
+Você manda um vídeo gravado, prints, fotos ou só a ideia. O agente corta, enquadra, aplica o filtro, anima os textos, monta as transições e entrega um MP4 pronto para postar. Serve para reels, anúncios, lançamentos, teasers de app, tutoriais e retrospectivas de fotos.
 
-O vídeo é feito por código, sem abrir editor. Para mudar uma frase, uma cor ou a música, é só pedir e renderizar de novo.
+A edição é feita por código, sem abrir editor. Para mudar um corte, uma frase ou uma cor, é só pedir e renderizar de novo.
 
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
@@ -33,8 +33,7 @@ O vídeo é feito por código, sem abrir editor. Para mudar uma frase, uma cor o
 Opcionais:
 
 - Blender, para objetos 3D. A skill só usa se já estiver instalado. Sem ele, o vídeo sai em 2D.
-- `sherpa-onnx` e um modelo de fala, para medir o tempo de cada palavra.
-- `kokoro-onnx`, para gerar uma narração guia em português.
+- `sherpa-onnx` e um modelo de fala, para a legenda acompanhar quem fala no vídeo.
 
 ## Configuração
 
@@ -53,10 +52,10 @@ npx skills add 9Neres/ValleyMotion --skill valleymotion --global -y
 
 Reinicie o agente depois de instalar. Skill nova só entra na sessão seguinte.
 
-Para trabalhar com voz, instale também:
+Para legendar vídeos com fala, instale também:
 
 ```bash
-pip install sherpa-onnx kokoro-onnx
+pip install sherpa-onnx
 ```
 
 O modelo de transcrição testado é o `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8`, nas [releases do sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models). Ele tem cerca de 490 MB e fica fora deste repositório.
@@ -66,9 +65,10 @@ O modelo de transcrição testado é o `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-in
 Peça ao agente em linguagem normal. Exemplos:
 
 ```text
-Faça um reel de 25 segundos com esta gravação da minha voz.
+Edite este vídeo que gravei em um reel de 30 segundos, com legenda e filtro.
 Crie um teaser vertical para o meu app usando estas telas.
-Transforme estas 10 fotos em uma retrospectiva com música.
+Monte um motion de lançamento para o LinkedIn com este texto.
+Transforme estas 10 fotos em uma retrospectiva.
 ```
 
 ## O que cada parte faz
@@ -77,30 +77,32 @@ Transforme estas 10 fotos em uma retrospectiva com música.
 
 O padrão visual está em [estilo-da-casa.md](./skills/valleymotion/references/estilo-da-casa.md). Em resumo:
 
+- **Corte:** plano curto, na palavra ou na batida, com uma montagem rápida por vídeo.
+- **Filtro:** imagem escura, pouca cor, margem desfocada e grão.
+- **Movimento:** câmera na mão, aproximação lenta e um elemento que passa de uma cena para a outra.
 - **Legenda:** 1 a 3 palavras por vez, sempre no mesmo lugar e sem caixa.
-- **Imagem:** o que a fala cita aparece de verdade, com foto, logo ou tela real.
-- **Filtro:** fotos escuras, pouca cor, margem desfocada e grão.
+- **Imagem:** o que é citado aparece de verdade, com vídeo, foto, logo ou tela real.
 - **2D e 3D:** o mais simples ganha. O 3D fica em um objeto e em até 25% do tempo.
-- **Som:** a voz é constante e a música cresce onde ela para.
+- **Som:** trilha e efeitos discretos, só para apoiar a edição.
 
 ### Scripts
 
 | Script | Para que serve |
 | --- | --- |
-| `render.py` | Renderiza o HTML em MP4 ou em uma folha de quadros para conferência. |
-| `motion.js` | Motor de animação: texto, câmera, legenda, filtro, rabisco, partículas e 3D. |
-| `sound.py` | 41 efeitos sonoros sintetizados, com o ponto forte no quadro exato. |
-| `trilha.py` | Trilha original em três estilos: `cinema`, `pulso` e `batida`. |
-| `voz.py` | Corta, trata, mede, gera e mixa a locução. |
-| `blender3d.py` | Procura o Blender instalado e renderiza objetos com fundo transparente. |
+| `clipe.py` | Mostra os trechos de um vídeo gravado, corta e leva para a edição. |
+| `motion.js` | Motor de edição e animação: corte, câmera, filtro, texto, legenda, transição, rabisco, partículas e 3D. |
+| `render.py` | Renderiza o vídeo em MP4 ou em uma folha de quadros para conferência. |
 | `logos.py` | Baixa logos oficiais em SVG. |
 | `capa.py` | Gera a capa do Reel e a prévia no corte do perfil. |
+| `blender3d.py` | Procura o Blender instalado e renderiza objetos com fundo transparente. |
+| `voz.py` | Tira as pausas de quem fala, limpa a gravação e mede as palavras para a legenda. |
+| `sound.py` e `trilha.py` | Efeitos sonoros e trilha de apoio. |
 
 ### Exemplos
 
 | Arquivo | O que mostra |
 | --- | --- |
-| `exemplo-da-casa.html` | Modelo principal, 25 s na vertical, com voz, foto, papel e 3D. Precisa de fala e fotos suas. |
+| `exemplo-da-casa.html` | Modelo principal, 25 s na vertical, com foto, legenda, papel e 3D. Precisa de fala e fotos suas. |
 | `exemplo.html` | Tipografia e interface, 9 s. |
 | `exemplo-metamorfose.html` | Pontos de luz e um objeto que muda de forma, 10 s. |
 | `exemplo-materiais.html` | O mesmo objeto em vários materiais, em 3D ou 2D, 9 s. |
@@ -114,8 +116,8 @@ ValleyMotion
 ├── assets                     banner do README
 └── skills/valleymotion
     ├── SKILL.md               fluxo que o agente segue
-    ├── references             estilo, som, voz, fotos, apps, transições e 3D
-    ├── scripts                motor, render, som, trilha e voz
+    ├── references             estilo, edição, transições, fotos, apps, 3D e som
+    ├── scripts                corte, motor, render, 3D e som
     └── assets                 CSS base, exemplos e cenas 3D
 ```
 
@@ -124,9 +126,8 @@ ValleyMotion
 | Peça | Papel |
 | --- | --- |
 | [Playwright](https://playwright.dev/python/) | Abre a página e captura os quadros |
-| [FFmpeg](https://ffmpeg.org/) | Codifica o vídeo e trata o áudio |
+| [FFmpeg](https://ffmpeg.org/) | Corta, codifica o vídeo e trata o áudio |
 | [Blender](https://www.blender.org/) | Objetos 3D, opcional |
-| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Transcrição com tempo por palavra |
-| [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) | Narração guia em português |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Tempo de cada palavra, para a legenda |
 | [Fontsource](https://fontsource.org/) | Fontes dos exemplos |
 | [Iconify](https://iconify.design/) e [Simple Icons](https://simpleicons.org/) | Logos em SVG |

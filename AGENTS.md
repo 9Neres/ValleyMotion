@@ -4,7 +4,11 @@ Guia para a IA que abrir este repositório. Use para trabalhar no projeto e para
 
 ## O que é
 
-ValleyMotion é uma skill de agente para criar vídeos de forma rápida para as redes sociais: Instagram, TikTok, LinkedIn e X (Twitter). A entrada é uma ideia, um texto ou uma gravação de voz, e a saída é um MP4 com motion design, legenda, trilha e efeitos sonoros. O filme é uma página HTML em que cada quadro depende só do tempo. O render captura os quadros, sintetiza o som a partir da mesma lista de eventos e junta tudo em MP4.
+ValleyMotion é uma skill de **edição de vídeo e motion graphics** para redes sociais: Instagram, TikTok, LinkedIn e X (Twitter). A entrada é vídeo gravado, gravação de tela, fotos, prints ou uma ideia. A saída é um MP4 editado, com cortes, filtro, legenda, texto animado e transições.
+
+Não é uma skill de música, som ou voz. Trilha, efeitos e tratamento de fala existem só para apoiar a edição. Ao explicar o projeto, comece pela edição.
+
+O filme é uma página HTML em que cada quadro depende só do tempo. O render captura os quadros e junta tudo em MP4.
 
 ## Por onde começar
 
@@ -18,6 +22,9 @@ Rode dentro da pasta do filme. `S` é o caminho dos scripts: `S=<repositório>/s
 
 | Comando | Descrição |
 | --- | --- |
+| `python3 $S/clipe.py ver bruto.mp4 folha.png --cada 2` | Mostra quadros do vídeo gravado com o tempo, para escolher os trechos. |
+| `python3 $S/clipe.py cortar bruto.mp4 v/cena1 --de 3.2 --ate 6` | Corta um trecho e deixa pronto para usar com `clip('v/cena1')`. |
+| `python3 $S/clipe.py cortar bruto.mp4 v/fala --mapa voz.mapa.json --vel 1.1` | Aplica na imagem os mesmos cortes feitos na fala. |
 | `python3 $S/render.py film.html folha.png --stills 0.5,1.2,3` | Gera uma folha com os quadros pedidos, sem renderizar o vídeo. |
 | `python3 $S/render.py film.html filme.mp4` | Renderiza o vídeo com efeitos e base sonora. |
 | `python3 $S/render.py film.html base.mp4 --no-base` | Renderiza só com efeitos, para mixar voz e trilha depois. |
@@ -30,10 +37,22 @@ Rode dentro da pasta do filme. `S` é o caminho dos scripts: `S=<repositório>/s
 | `python3 $S/voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav` | Junta voz, trilha e efeitos. |
 | `python3 $S/blender3d.py --checar` | Diz se há Blender instalado. |
 
-### Ordem em um vídeo com voz
+### Ordem para editar um vídeo gravado
 
 ```bash
-python3 $S/voz.py cortar gravacao.m4a voz.wav
+python3 $S/clipe.py ver bruto.mp4 folha.png --cada 2
+python3 $S/clipe.py cortar bruto.mp4 v/cena1 --de 3.2 --ate 6
+python3 $S/render.py film.html folha.png --stills 0.5,1.2,3
+python3 $S/render.py film.html filme.mp4
+```
+
+`film.html` é escrito depois dos cortes. O guia está em `skills/valleymotion/references/edicao.md`.
+
+### Quando alguém fala no vídeo
+
+```bash
+python3 $S/voz.py cortar bruto.mp4 voz.wav --vel 1.1
+python3 $S/clipe.py cortar bruto.mp4 v/fala --mapa voz.mapa.json --vel 1.1
 python3 $S/voz.py tratar voz.wav tratada.wav
 python3 $S/voz.py palavras tratada.wav palavras.json --modelo PASTA
 python3 $S/render.py film.html folha.png --stills 0.5,1.2,3
@@ -46,6 +65,7 @@ python3 $S/voz.py mixar base.mp4 tratada.wav final.mp4 --musica trilha.wav
 
 ### O que cada comando precisa
 
+- `clipe.py`: FFmpeg. Nunca altera o vídeo original. Com `--mapa`, use a mesma `--vel` do `voz.py cortar`.
 - `render.py`: `playwright`, `numpy`, Chromium e FFmpeg. O `film.html` precisa de `motion.js` e `base.css` na mesma pasta.
 - `voz.py palavras`: `sherpa-onnx` e a pasta de um modelo de fala. Também grava `dados.js`, usado pela legenda.
 - `voz.py falar`: `kokoro-onnx` e os modelos. Gera narração sintética, que serve só como guia.
