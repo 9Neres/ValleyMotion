@@ -1,13 +1,12 @@
-<h1 align="center">ValleyMotion</h1>
+<div align="center">
 
-<p align="center">
-  <img
-    src="./assets/banner.jpeg"
-    alt="Valley Motion: skill para edição de vídeo e animações"
-    width="550"
-    style="max-width: 90%; border-radius: 30px;"
-  >
-</p>
+# ValleyMotion
+
+**Português** | [English](./README.en.md)
+
+![Valley Motion: skill para edição de vídeo e animações](./assets/banner.jpeg)
+
+</div>
 
 Skill de agente para edição de vídeo e motion graphics. A ideia é gerar de forma rápida vídeos para as redes sociais: Instagram, TikTok, LinkedIn e X (Twitter).
 
@@ -21,6 +20,7 @@ A edição é feita por código, sem abrir editor. Para mudar um corte, uma fras
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
 [![Blender](https://img.shields.io/badge/Blender-opcional-E87D0D?style=for-the-badge&logo=blender&logoColor=white)](https://www.blender.org/)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-111111?style=for-the-badge)](https://agentskills.io/)
+[![skills.sh](https://skills.sh/b/9Neres/ValleyMotion?style=for-the-badge)](https://www.skills.sh/9neres/valleymotion/valleymotion)
 
 ## Pré-requisitos
 
@@ -50,6 +50,13 @@ Instale a skill em todos os projetos:
 npx skills add 9Neres/ValleyMotion --skill valleymotion --global -y
 ```
 
+No Claude Code, também dá para instalar como plugin:
+
+```text
+/plugin marketplace add 9Neres/ValleyMotion
+/plugin install valleymotion@valleymotion
+```
+
 Reinicie o agente depois de instalar. Skill nova só entra na sessão seguinte.
 
 Para legendar vídeos com fala, instale também:
@@ -60,6 +67,14 @@ pip install sherpa-onnx
 
 O modelo de transcrição testado é o `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8`, nas [releases do sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models). Ele tem cerca de 490 MB e fica fora deste repositório.
 
+## Atualizando
+
+```bash
+npx skills update valleymotion -g
+```
+
+As mudanças de cada versão ficam em [Releases](https://github.com/9Neres/ValleyMotion/releases).
+
 ## Executando
 
 Peça ao agente em linguagem normal. Exemplos:
@@ -69,6 +84,8 @@ Edite este vídeo que gravei em um reel de 30 segundos, com legenda e filtro.
 Crie um teaser vertical para o meu app usando estas telas.
 Monte um motion de lançamento para o LinkedIn com este texto.
 Transforme estas 10 fotos em uma retrospectiva.
+Transforme esta gravação de tela em um tutorial curto.
+Faça a capa deste reel.
 ```
 
 ## O que cada parte faz
@@ -107,15 +124,22 @@ O padrão visual está em [estilo-da-casa.md](./skills/valleymotion/references/e
 | `exemplo-metamorfose.html` | Pontos de luz e um objeto que muda de forma, 10 s. |
 | `exemplo-materiais.html` | O mesmo objeto em vários materiais, em 3D ou 2D, 9 s. |
 
+## Privacidade
+
+Os scripts rodam no seu ambiente e não enviam seus vídeos, fotos ou áudios para nenhum servidor. O que eles baixam: fontes e logos pelo npm. O agente que você usa vê o material que abrir, conforme a política dele.
+
 ## Estrutura
 
 ```text
 ValleyMotion
-├── README.md
+├── README.md                  este arquivo
+├── README.en.md               versão em inglês
 ├── AGENTS.md                  comandos e regras para a IA que abrir o projeto
 ├── CONTRIBUTING.md            como enviar melhorias
 ├── LICENSE e NOTICE           licença Apache 2.0 e créditos
-├── assets                     banner do README
+├── .claude-plugin             dados do plugin para os diretórios
+├── .github                    verificação, versões e doação
+├── assets                     banner e ícone
 └── skills/valleymotion
     ├── SKILL.md               fluxo que o agente segue
     ├── references             estilo, edição, transições, fotos, apps, 3D e som
