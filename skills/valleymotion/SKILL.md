@@ -1,9 +1,11 @@
 ---
 name: valleymotion
-description: Cria vídeos curtos por código (HTML para MP4) num estilo fixo de cinema com motion design - voz que conduz, legenda de uma palavra por vez, fotos reais com filtro escuro, mesa de papel com rabiscos, objeto 3D só quando merece, telas e logos reais de apps, trilha original e 41 efeitos sonoros no quadro exato. Corta, trata e sincroniza a locução (ou gera uma guia em português), mixa e faz a capa do Reel. Usa Blender quando já está instalado; sem ele, resolve por código. Use sempre que o usuário pedir motion, reel animado, vídeo de lançamento, teaser de app ou produto, animação em cima da própria voz, vinheta, abertura, tipografia animada, capa ou thumbnail desses vídeos ou citar ValleyMotion, mesmo sem pedir a skill. Não use para apenas cortar ou legendar um vídeo filmado.
+description: Cria vídeos curtos para redes sociais (Instagram, TikTok, LinkedIn e X/Twitter) a partir de uma ideia, um texto ou uma gravação de voz. Faz o roteiro, a animação, a legenda, a trilha e os efeitos sonoros e entrega um MP4 pronto para postar, com capa se for Reel. Serve para reels, anúncios, lançamentos, teasers de app ou produto, vídeos explicativos, retrospectivas de fotos, vinhetas e aberturas. Tudo por código, com motion design, fotos reais, telas e logos de apps e um estilo de cinema próprio. Corta, trata e sincroniza a voz, ou gera uma narração guia em português. Usa Blender para 3D só quando já está instalado. Use sempre que o usuário pedir vídeo ou conteúdo animado para rede social, motion, reel, TikTok, vídeo para LinkedIn ou X, tipografia animada, animação em cima da própria voz ou capa desses vídeos, ou citar ValleyMotion, mesmo sem pedir a skill. Não use para apenas cortar ou legendar um vídeo filmado.
 ---
 
 # ValleyMotion
+
+Objetivo: gerar rápido vídeos prontos para postar no Instagram, TikTok, LinkedIn e X (Twitter), a partir de uma ideia, um texto ou uma gravação de voz.
 
 **Leia `references/estilo-da-casa.md` antes de qualquer coisa, em todo filme.** É o padrão obrigatório de legenda, filtro, corte, fonte, movimento e som. As outras referências detalham; se discordarem, vale o estilo da casa. Mude só o que o usuário pedir ou o que a marca do vídeo exigir.
 
@@ -36,7 +38,7 @@ Se a coluna "elemento que passa adiante" estiver vazia numa linha, a transição
 
 ## Regras de tempo
 
-- 30 fps, **1080x1920 por padrão** (Reels, TikTok, Shorts), com texto fora dos 250 px do topo e 380 px da base. 1920x1080 para YouTube, X e site.
+- 30 fps, **1080x1920 por padrão** (Reels, TikTok, Shorts, LinkedIn), com texto fora dos 250 px do topo e 380 px da base. 1920x1080 para YouTube, X e site.
 - Escolha o BPM primeiro (100 calmo/premium, 120 app/energia). Viradas de cena caem na batida; eventos menores, em 1/2 ou 1/4.
 - Movimento de entrada: 0,2-0,4 s com desaceleração forte. Saída: 0,15-0,2 s, mais rápida que a entrada. Transição de cena: 0,25-0,5 s.
 - Texto fica legível, já parado, por no mínimo 0,3 s por palavra. Sequências de flash (troca a cada 2-4 quadros) servem para imagens, não para frases.
