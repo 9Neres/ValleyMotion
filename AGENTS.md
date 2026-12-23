@@ -1,0 +1,61 @@
+# AGENTS.md
+
+Guia para a IA que abrir este repositório. Use para trabalhar no projeto e para explicar os comandos a quem perguntar.
+
+## O que é
+
+ValleyMotion é uma skill de agente que transforma uma fala em vídeo curto com motion design. O filme é uma página HTML em que cada quadro depende só do tempo. O render captura os quadros, sintetiza o som a partir da mesma lista de eventos e junta tudo em MP4.
+
+## Por onde começar
+
+1. Para **criar um vídeo**, leia `skills/valleymotion/SKILL.md` e siga o fluxo. O estilo obrigatório está em `skills/valleymotion/references/estilo-da-casa.md`.
+2. Para **mudar a skill**, leia também "Ao alterar o projeto", no fim deste arquivo.
+3. Para **explicar um comando**, use a tabela abaixo. Diga o que ele faz, o que precisa existir antes e que arquivo sai. Responda no idioma da pessoa.
+
+## Comandos
+
+Rode dentro da pasta do filme. `S` é o caminho dos scripts: `S=<repositório>/skills/valleymotion/scripts`, ou `S=~/.claude/skills/valleymotion/scripts` com a skill instalada no Claude Code.
+
+| Comando | Descrição |
+| --- | --- |
+| `python3 $S/render.py film.html folha.png --stills 0.5,1.2,3` | Gera uma folha com os quadros pedidos, sem renderizar o vídeo. |
+| `python3 $S/render.py film.html filme.mp4` | Renderiza o vídeo com efeitos e base sonora. |
+| `python3 $S/render.py film.html base.mp4 --no-base` | Renderiza só com efeitos, para mixar voz e trilha depois. |
+| `python3 $S/render.py film.html novo.mp4 --som-em filme.mp4` | Refaz só o som de um vídeo pronto. |
+| `python3 $S/sound.py --catalogo sons.wav` | Grava todos os efeitos em sequência, para ouvir. |
+| `python3 $S/trilha.py trilha.wav --dur 30 --estilo cinema` | Cria uma trilha de 30 segundos. |
+| `python3 $S/voz.py cortar gravacao.m4a voz.wav` | Tira respiros e pausas da gravação. |
+| `python3 $S/voz.py tratar voz.wav tratada.wav` | Limpa, encorpa e nivela a voz. |
+| `python3 $S/voz.py palavras voz.wav palavras.json --modelo PASTA` | Mede o instante de cada palavra. |
+| `python3 $S/voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav` | Junta voz, trilha e efeitos. |
+| `python3 $S/blender3d.py --checar` | Diz se há Blender instalado. |
+
+### Ordem em um vídeo com voz
+
+```bash
+python3 $S/voz.py cortar gravacao.m4a voz.wav
+python3 $S/voz.py tratar voz.wav tratada.wav
+python3 $S/voz.py palavras tratada.wav palavras.json --modelo PASTA
+python3 $S/render.py film.html folha.png --stills 0.5,1.2,3
+python3 $S/render.py film.html base.mp4 --no-base
+python3 $S/trilha.py trilha.wav --dur 30 --estilo cinema --cresce 18-21
+python3 $S/voz.py mixar base.mp4 tratada.wav final.mp4 --musica trilha.wav
+```
+
+`film.html` é escrito entre a medição das palavras e a folha de quadros. `--cresce` recebe os trechos sem fala, em segundos.
+
+### O que cada comando precisa
+
+- `render.py`: `playwright`, `numpy`, Chromium e FFmpeg. O `film.html` precisa de `motion.js` e `base.css` na mesma pasta.
+- `voz.py palavras`: `sherpa-onnx` e a pasta de um modelo de fala. Também grava `dados.js`, usado pela legenda.
+- `voz.py falar`: `kokoro-onnx` e os modelos. Gera narração sintética, que serve só como guia.
+- `blender3d.py --checar`: sai com código 0 se há Blender e 3 se não há. No segundo caso, siga em 2D e não instale nada.
+- `logos.py`: npm e acesso à internet.
+
+## Ao alterar o projeto
+
+- No `film.html`, não use `Math.random`, `Date`, `setTimeout`, transição CSS nem vídeo tocando. `seek(t)` precisa gerar o mesmo quadro em qualquer ordem.
+- Efeito novo entra em `sound.py` e na tabela de `references/som.md`. Função nova entra em `motion.js` e na lista do `SKILL.md`.
+- Depois de mexer no motor, renderize um dos exemplos de `skills/valleymotion/assets` e olhe os quadros.
+- Mudou comando ou opção? Atualize este arquivo.
+- Não envie `node_modules`, modelos de voz, gravações de pessoas nem credenciais.
