@@ -1,7 +1,7 @@
 <p align="center">
   <img
     src="./assets/banner.jpeg"
-    alt="Banner do ValleyMotion"
+    alt="Valley Motion: skill para edição de vídeo e animações"
     width="550"
     style="max-width: 90%; border-radius: 30px;"
   >
