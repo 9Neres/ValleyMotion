@@ -82,6 +82,15 @@ python3 $S/voz.py mixar base.mp4 tratada.wav final.mp4 --musica trilha.wav
 - O começo do `SKILL.md` é a vitrine no skills.sh. Mantenha a apresentação e os exemplos de pedido no topo.
 - A `description` do `SKILL.md` tem limite de 1024 caracteres e não pode ter dois-pontos seguido de espaço.
 
+## Branches
+
+- `homolog`: desenvolvimento e testes. Toda mudança entra aqui primeiro. O Actions testa, mas não publica nada.
+- `main`: o que está publicado. O skills.sh e os diretórios leem daqui. Só recebe mudança por pull request vindo da `homolog`, com merge commit, para manter os prefixos que definem a versão.
+
+Não envie commit direto para a `main`.
+
+Para instalar a versão de teste: `DISABLE_TELEMETRY=1 npx skills add https://github.com/9Neres/ValleyMotion/tree/homolog --skill valleymotion -g -y`.
+
 ## Versões
 
 Não crie versão na mão. A cada envio para a `main` que muda a skill, `.github/workflows/publicar.yml` testa o projeto, calcula a versão pelos prefixos dos commits (`feat` sobe o número do meio; `fix`, `refactor` e `perf` sobem o último) e cria a Release com dois arquivos: `valleymotion.skill` e `valleymotion-openai.zip`.
