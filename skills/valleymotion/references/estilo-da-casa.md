@@ -1,6 +1,6 @@
 # Estilo da casa (padrão obrigatório)
 
-Todo filme desta skill segue este arquivo. Só mude o que o usuário pedir ou o que a marca do vídeo exigir (cor, fonte, logo). Movimento, legenda, filtro, corte e som continuam os daqui.
+Todo filme desta skill segue este arquivo. Só mude o que o usuário pedir ou o que a marca do vídeo exigir (cor, fonte, logo). Corte, movimento, filtro, legenda e som continuam os daqui.
 
 ## Ritmo por tipo de vídeo
 | Tipo | Formato | Som | Cortes |
@@ -51,6 +51,7 @@ Tudo passa por **um** `look()` por trecho: `noite` (padrão: escuro, pouca cor, 
 - Foto nunca parada: `mao(t)` mais aproximação de 3 a 7% por plano.
 
 ## 5. Corte
+Vídeo filmado segue `references/edicao.md`. Sem fala, o corte cai na batida ou no auge do gesto.
 - O corte cai **no começo da palavra** que nomeia a imagem.
 - Falando: 1 a 2 s por plano. Lista ou exemplo: um plano por palavra.
 - **Montagem sem voz:** 8 a 12 planos de 0,23 a 0,30 s, alternando foto e macro do objeto, na alta da música. Uma por filme.
@@ -65,7 +66,7 @@ Rabisco (`rab.linha`, `circulo`, `seta` + `draw`): preto para desenhar, laranja 
 Gancho em 2 s (rosto, lugar ou frase estranha) → corte para preto com a resposta curta → contexto rápido em mural de fotos (`mural`) → problema → virada → prova → **montagem sem voz** → frase final → logo parado, som sumindo.
 
 ## 8. Som
-Ver `references/som.md`: voz constante, trilha baixa, música cresce só onde a voz para, queda grave na virada, efeito curto e discreto em cada gesto.
+Apoio da edição, nunca o assunto. Ver `references/som.md`: voz constante quando houver, trilha baixa, música cresce só onde a voz para, queda grave na virada, efeito curto e discreto em cada gesto.
 
 ## Fluxo de trabalho
 1. Pasta do projeto com `vídeos brutos`, `referências` e `exportação`.

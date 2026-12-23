@@ -1,6 +1,6 @@
 # Filme em cima da voz do usuário
 
-Leia quando houver áudio gravado ou vídeo falado. A voz define a duração, as cenas e os instantes.
+Leia só quando houver áudio gravado ou alguém falando no vídeo. A voz define a duração, as cenas e os instantes. Para a imagem da pessoa falando, siga `edicao.md`.
 
 ## Ordem
 1. **Cortar:** `python3 <skill>/scripts/voz.py cortar gravacao.m4a voz.wav --vel 1.1`. Tira respiros, pausas e estalos com emendas suaves. 1.1x soa natural; acima de 1.15x, pergunte.
@@ -14,7 +14,7 @@ Leia quando houver áudio gravado ou vídeo falado. A voz define a duração, as
 Alvo: corpo forte em 250-500 Hz, queda suave acima de 1 kHz, quase nada abaixo de 80 Hz, nível que varia pouco (cerca de 2 dB de um segundo para outro), sem eco. É voz **perto**, conversada.
 `voz.py tratar voz.wav tratada.wav` faz isso: corta o ronco, reduz ruído, encorpa, abre a presença em 3 kHz, segura o "s" e nivela. `--ruido 0` se a gravação já é limpa; `--estilo natural` se ficou abafada.
 Peça ao usuário para gravar: microfone a um palmo, sala com tecido, uma frase por fôlego, como quem conta a um amigo. Tratamento não conserta eco de cômodo vazio.
-**Sem gravação:** `voz.py falar fala.txt voz.wav --modelo PASTA` gera uma guia em português (vozes `pm_alex`, `pm_santa`, `pf_dora`). Serve para rascunho e demonstração; avise que é sintética e ofereça trocar pela voz real. Não imite a voz de uma pessoa.
+**Narração sintética, só se o usuário pedir:** `voz.py falar fala.txt voz.wav --modelo PASTA` gera uma guia em português (vozes `pm_alex`, `pm_santa`, `pf_dora`). Serve para rascunho e demonstração; avise que é sintética e ofereça trocar pela voz real. Não imite a voz de uma pessoa.
 Escreva como se fala: frase de 5 a 12 palavras, uma ideia, ordem direta. `[2.5]` numa linha deixa espaço para a montagem.
 
 ## Regras
