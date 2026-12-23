@@ -1,11 +1,11 @@
 ---
 name: valleymotion
-description: Cria vídeos curtos para redes sociais (Instagram, TikTok, LinkedIn e X/Twitter) a partir de uma ideia, um texto ou uma gravação de voz. Faz o roteiro, a animação, a legenda, a trilha e os efeitos sonoros e entrega um MP4 pronto para postar, com capa se for Reel. Serve para reels, anúncios, lançamentos, teasers de app ou produto, vídeos explicativos, retrospectivas de fotos, vinhetas e aberturas. Tudo por código, com motion design, fotos reais, telas e logos de apps e um estilo de cinema próprio. Corta, trata e sincroniza a voz, ou gera uma narração guia em português. Usa Blender para 3D só quando já está instalado. Use sempre que o usuário pedir vídeo ou conteúdo animado para rede social, motion, reel, TikTok, vídeo para LinkedIn ou X, tipografia animada, animação em cima da própria voz ou capa desses vídeos, ou citar ValleyMotion, mesmo sem pedir a skill. Não use para apenas cortar ou legendar um vídeo filmado.
+description: Edita vídeos e cria motion graphics para redes sociais (Instagram, TikTok, LinkedIn e X/Twitter). Pega vídeo filmado, gravação de tela, fotos, prints ou só uma ideia e entrega um MP4 pronto para postar, com cortes no ritmo, filtro de cinema, legenda animada, transições, tipografia, câmera, rabiscos, telas e logos de apps e 3D quando merece. Serve para reels, anúncios, lançamentos, teasers de app ou produto, tutoriais, vlogs, vídeos explicativos, retrospectivas de fotos, vinhetas e capas. Tudo por código, num estilo fixo, com trilha e efeitos sonoros como apoio. Usa Blender só quando já está instalado. Use sempre que o usuário pedir para editar, cortar, legendar ou dar estilo a um vídeo, ou pedir motion, motion graphics, reel, TikTok, vídeo para LinkedIn ou X, animação, tipografia animada ou capa de vídeo, ou citar ValleyMotion, mesmo sem pedir a skill. Não use para pedidos só de áudio, como criar música, locução ou podcast.
 ---
 
 # ValleyMotion
 
-Objetivo: gerar rápido vídeos prontos para postar no Instagram, TikTok, LinkedIn e X (Twitter), a partir de uma ideia, um texto ou uma gravação de voz.
+Skill de **edição de vídeo e motion graphics**. Objetivo: entregar rápido vídeos prontos para postar no Instagram, TikTok, LinkedIn e X (Twitter). O centro é a imagem: corte, enquadramento, filtro, movimento, texto e transição. Trilha, efeitos e voz são apoio e só entram quando ajudam a edição.
 
 **Leia `references/estilo-da-casa.md` antes de qualquer coisa, em todo filme.** É o padrão obrigatório de legenda, filtro, corte, fonte, movimento e som. As outras referências detalham; se discordarem, vale o estilo da casa. Mude só o que o usuário pedir ou o que a marca do vídeo exigir.
 
@@ -16,14 +16,14 @@ O que faz esse estilo funcionar: **uma ideia por vez, um elemento que nunca morr
 ## Fluxo
 
 0. **Há Blender?** Rode `python3 <skill>/scripts/blender3d.py --checar`. Código 0: 3D liberado, leia `references/blender.md`. Código 3: filme todo em 2D. **Nunca instale o Blender nem `bpy`** e não pare o trabalho por causa disso.
-0b. **Há locução?** Leia `references/locucao.md` e corte a voz antes do roteiro: ela manda no tempo.
+0b. **Que material chegou?** Vídeo filmado ou gravação de tela: leia `references/edicao.md` e assista a tudo com `clipe.py ver` antes do roteiro. Fotos: `references/montagem-de-fotos.md`. Se alguém fala no vídeo ou há áudio gravado, leia também `references/locucao.md`: a fala dita os cortes. Sem fala, o ritmo vem dos cortes e da batida; **não crie narração se o usuário não pediu**.
 0c. **Escolha o mundo e o recurso de cada frase** (filme, preto ou papel; foto, app, traço ou 3D) pelas tabelas do estilo da casa. Minimalismo e 2D são o ponto de partida; 3D precisa de motivo.
 1. **Briefing.** Descubra produto, mensagem única, duração, formato, marca (cor, fonte, logo) e materiais. Se faltar algo secundário, escolha e avise. Não invente números, depoimentos ou funções do produto.
 2. **Roteiro em batidas.** Leia `references/principios.md` e escreva a tabela abaixo antes de qualquer código. É barato mudar aqui.
 3. **Direção de arte.** Leia `references/direcao.md`. Para filme conceitual com um só símbolo, leia também `references/forma-e-materiais.md`. Para montagem com fotos do usuário, `references/montagem-de-fotos.md`. Se o filme cita app, marca, produto ou integração (MCP, plataformas), `references/apps-reais.md`: tudo que é citado aparece com a imagem real.
 4. **Imagens.** Tudo que a fala cita e existe aparece de verdade: leia `references/fotos-reais.md`.
-5. **Animação.** Monte `film.html` com `scripts/motion.js` e `assets/base.css`. Leia `references/transicoes.md` para receitas; `assets/exemplo-da-casa.html` (25 s, vertical, com voz, foto, papel e 3D) é o modelo a seguir; troque fotos, fala e tempos. Também há `assets/exemplo.html` (9 s, tipografia e interface) e `assets/exemplo-metamorfose.html` (10 s, pontos de luz, metamorfose e som por gesto) e `assets/exemplo-materiais.html` (9 s, um objeto em várias matérias, 3D ou 2D) são filmes completos.
-6. **Som.** Leia `references/som.md`: `cues` com 5-7 efeitos, trilha com `trilha.py`, música crescendo onde a voz para. Para ajustar só o som depois, use `--som-em`.
+5. **Animação.** Monte `film.html` com `scripts/motion.js` e `assets/base.css`. Leia `references/transicoes.md` para receitas; `assets/exemplo-da-casa.html` (25 s, vertical, com voz, foto, papel e 3D) é o modelo a seguir; troque fotos, fala e tempos. Também há `assets/exemplo.html` (9 s, tipografia e interface) e `assets/exemplo-metamorfose.html` (10 s, pontos de luz, metamorfose e som por gesto) e `assets/exemplo-materiais.html` (9 s, um objeto em várias matérias, 3D ou 2D), que são filmes completos.
+6. **Som, por último.** Com a imagem resolvida, leia `references/som.md`: `cues` com 5-7 efeitos e trilha com `trilha.py`, se o vídeo pedir. Para ajustar só o som depois, use `--som-em`.
 7. **Storyboard, depois render.** A folha de stills é o storyboard. Com o usuário presente e filme acima de 20 s, mostre-a e pergunte o que mudar antes do render final; se ele pediu o vídeo direto, siga.
 8. **Capa.** Para Reels, ofereça a capa e siga `references/capa.md`.
 
@@ -64,6 +64,8 @@ Funções do motor: `P(t,inicio,dur,ease)` progresso 0-1 · `E.*` curvas · `sho
 
 Movimento avançado: `morph(path,t,[{at,d,dur}])` um contorno SVG vira outro (`SH.circle/rect/heart/drop/bolt/star`) · `particles(canvas,t,[{at,dur,pts}])` com `ptsOf('TEXTO',n,{font})`, `ptsOf(ctx=>...,n,{key})` e `cloud(n)` · `shake(t,at)` tremor · `put3(el,{rx,ry,z})` 3D · `captions(el,t,[[inicio,'palavra']])` · `count(el,t,{at,to})` · `draw(path,k)` traço · `arc(a,b,k)` · `order(n,'center')` · `spring(z,f)`.
 
+Vídeo filmado: `clip('v/cena1')` abre os quadros do `clipe.py`; `A.at(t)` devolve o quadro e funciona em `photo`, `image`, `smear`, `look` e nos outros efeitos de canvas · `A.ready` vai em `FILM.ready` · `A.at(t*.5)` câmera lenta · `A.at(1.2)` quadro congelado.
+
 Aparelho e continuidade: `phone3(pai,{front,back})` celular 3D com espessura, sem Blender · `survivor(t,[{t,d,x,y,w,h,r}])` estado do elemento que atravessa o filme (valores podem ser funções de t) · `fitText(el,max)` ajusta a linha à largura.
 
 Estilo da casa: `grupos(W)` + `legenda(el,t,G,{modo,y,esconde})` · `look(cv,t,'noite')` filtro · `mao(t)` câmera na mão · `mural(cv,fotos,t)` colunas rolando · `camera(el,t,[{t,d,x,y,s}])` mesa maior que a tela · `traco(svg,d)` + `rab.linha/circulo/seta` + `draw(path,k)` rabisco. Classes prontas: `.papel`, `.leg`, `.mao`.
@@ -72,7 +74,7 @@ Sobre imagem ou 3D, num `<canvas>`: `wipe(cv)` · `frames(pasta,{fallback})` seq
 
 Fonte em canvas (`ptsOf`) só depois de carregada: crie as formas na primeira chamada de `seek`, não no topo do script, e chame `document.fonts.load(...)` antes.
 
-Não use `Math.random`, `Date`, `setTimeout`, transições CSS ou `<video>` tocando: o render salta entre quadros em paralelo e o resultado pisca. `seek(t)` precisa dar o mesmo quadro em qualquer ordem.
+Não use `Math.random`, `Date`, `setTimeout`, transições CSS ou `<video>` tocando (use `clip`): o render salta entre quadros em paralelo e o resultado pisca. `seek(t)` precisa dar o mesmo quadro em qualquer ordem.
 
 ## Imagens
 
@@ -91,7 +93,7 @@ python3 <skill>/scripts/render.py film.html filme.mp4 [--music trilha.mp3 | --no
 python3 <skill>/scripts/render.py film.html novo.mp4 --som-em filme.mp4   # troca só o som, em segundos
 ```
 
-Com voz: `scripts/voz.py cortar | tratar | falar | palavras | mixar`. Trilha: `scripts/trilha.py`. Capa: `scripts/capa.py capa.html capa.png`. Logos oficiais: `scripts/logos.py github notion --sai logos`.
+Vídeo filmado: `scripts/clipe.py ver | cortar`. Fala gravada: `scripts/voz.py cortar | tratar | palavras | mixar`. Trilha: `scripts/trilha.py`. Capa: `scripts/capa.py capa.html capa.png`. Logos oficiais: `scripts/logos.py github notion --sai logos`.
 
 Requer Python com `playwright` e `numpy`, Chromium e `ffmpeg`. Blender é opcional.
 
