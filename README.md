@@ -9,8 +9,6 @@
 
 # ValleyMotion
 
-**Versão:** 1.0
-
 Skill de agente que transforma uma fala em vídeo curto com motion design. O agente escreve o roteiro, monta uma página HTML, renderiza quadro a quadro e entrega um MP4 com legenda, trilha e efeitos sonoros.
 
 Tudo é código. Cada quadro depende só do tempo, então imagem e som não saem de sincronia e qualquer ajuste pode ser refeito.
@@ -21,14 +19,6 @@ Tudo é código. Cada quadro depende só do tempo, então imagem e som não saem
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=for-the-badge&logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
 [![Blender](https://img.shields.io/badge/Blender-opcional-E87D0D?style=for-the-badge&logo=blender&logoColor=white)](https://www.blender.org/)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-111111?style=for-the-badge)](https://agentskills.io/)
-
-<p align="center">
-  <img src="./assets/preview.gif" alt="Trecho de um vídeo gerado pela skill" width="260">
-</p>
-
-<p align="center">
-  <a href="./assets/exemplo.mp4">Ver o exemplo completo, com som</a>
-</p>
 
 ## Pré-requisitos
 
@@ -44,14 +34,6 @@ Opcionais:
 - `sherpa-onnx` e um modelo de fala, para medir o tempo de cada palavra.
 - `kokoro-onnx`, para gerar uma narração guia em português.
 
-Confira as ferramentas:
-
-```bash
-python3 --version
-node -v
-ffmpeg -version
-```
-
 ## Configuração
 
 Instale as dependências:
@@ -65,14 +47,6 @@ Instale a skill em todos os projetos:
 
 ```bash
 npx skills add 9Neres/ValleyMotion --skill valleymotion --global -y
-```
-
-Se preferir copiar a pasta para o Claude Code:
-
-```bash
-git clone https://github.com/9Neres/ValleyMotion.git
-mkdir -p ~/.claude/skills
-cp -r ValleyMotion/skills/valleymotion ~/.claude/skills/
 ```
 
 Reinicie o agente depois de instalar. Skill nova só entra na sessão seguinte.
@@ -94,19 +68,6 @@ Faça um reel de 25 segundos com esta gravação da minha voz.
 Crie um teaser vertical para o meu app usando estas telas.
 Transforme estas 10 fotos em uma retrospectiva com música.
 ```
-
-Para testar o motor sem o agente, rode um dos exemplos a partir da raiz do repositório:
-
-```bash
-mkdir teste && cd teste
-cp ../skills/valleymotion/scripts/motion.js ../skills/valleymotion/assets/base.css .
-cp ../skills/valleymotion/assets/exemplo-metamorfose.html film.html
-npm init -y && npm i @fontsource-variable/archivo
-python3 ../skills/valleymotion/scripts/render.py film.html filme.mp4
-```
-
-> [!WARNING]
-> Fotos, logos, músicas e telas de terceiros têm dono. Confira a licença antes de publicar, principalmente em anúncio pago. A narração gerada é sintética e serve como guia: use a sua voz na versão final.
 
 ## O que cada parte faz
 
@@ -142,30 +103,13 @@ O padrão visual está em [estilo-da-casa.md](./skills/valleymotion/references/e
 | `exemplo-metamorfose.html` | Pontos de luz e um objeto que muda de forma, 10 s. |
 | `exemplo-materiais.html` | O mesmo objeto em vários materiais, em 3D ou 2D, 9 s. |
 
-## Comandos para entendimento
-
-Rode dentro da pasta do filme. `S` é o caminho dos scripts, por exemplo `S=~/.claude/skills/valleymotion/scripts`.
-
-| Comando | Descrição |
-| --- | --- |
-| `python3 $S/render.py film.html folha.png --stills 0.5,1.2,3` | Gera uma folha com os quadros pedidos, sem renderizar o vídeo. |
-| `python3 $S/render.py film.html filme.mp4` | Renderiza o vídeo com efeitos e base sonora. |
-| `python3 $S/render.py film.html base.mp4 --no-base` | Renderiza só com efeitos, para mixar voz e trilha depois. |
-| `python3 $S/render.py film.html novo.mp4 --som-em filme.mp4` | Refaz só o som de um vídeo pronto. |
-| `python3 $S/sound.py --catalogo sons.wav` | Grava todos os efeitos em sequência, para ouvir. |
-| `python3 $S/trilha.py trilha.wav --dur 30 --estilo cinema` | Cria uma trilha de 30 segundos. |
-| `python3 $S/voz.py cortar gravacao.m4a voz.wav` | Tira respiros e pausas da gravação. |
-| `python3 $S/voz.py tratar voz.wav tratada.wav` | Limpa, encorpa e nivela a voz. |
-| `python3 $S/voz.py palavras voz.wav palavras.json --modelo PASTA` | Mede o instante de cada palavra. |
-| `python3 $S/voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav` | Junta voz, trilha e efeitos. |
-| `python3 $S/blender3d.py --checar` | Diz se há Blender instalado. |
-
 ## Estrutura
 
 ```text
 ValleyMotion
 ├── README.md
-├── assets                     banner, prévia e exemplo do README
+├── AGENTS.md                  comandos e regras para a IA que abrir o projeto
+├── assets                     banner do README
 └── skills/valleymotion
     ├── SKILL.md               fluxo que o agente segue
     ├── references             estilo, som, voz, fotos, apps, transições e 3D
