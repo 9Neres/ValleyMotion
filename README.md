@@ -1,3 +1,5 @@
+<h1 align="center">ValleyMotion</h1>
+
 <p align="center">
   <img
     src="./assets/banner.jpeg"
@@ -6,8 +8,6 @@
     style="max-width: 90%; border-radius: 30px;"
   >
 </p>
-
-# ValleyMotion
 
 Skill de agente para edição de vídeo e motion graphics. A ideia é gerar de forma rápida vídeos para as redes sociais: Instagram, TikTok, LinkedIn e X (Twitter).
 
