@@ -4,7 +4,7 @@ Guia para a IA que abrir este repositório. Use para trabalhar no projeto e para
 
 ## O que é
 
-ValleyMotion é uma skill de agente que transforma uma fala em vídeo curto com motion design. O filme é uma página HTML em que cada quadro depende só do tempo. O render captura os quadros, sintetiza o som a partir da mesma lista de eventos e junta tudo em MP4.
+ValleyMotion é uma skill de agente para criar vídeos de forma rápida para as redes sociais: Instagram, TikTok, LinkedIn e X (Twitter). A entrada é uma ideia, um texto ou uma gravação de voz, e a saída é um MP4 com motion design, legenda, trilha e efeitos sonoros. O filme é uma página HTML em que cada quadro depende só do tempo. O render captura os quadros, sintetiza o som a partir da mesma lista de eventos e junta tudo em MP4.
 
 ## Por onde começar
 

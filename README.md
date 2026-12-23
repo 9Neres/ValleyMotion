@@ -9,9 +9,11 @@
 
 # ValleyMotion
 
-Skill de agente que transforma uma fala em vídeo curto com motion design. O agente escreve o roteiro, monta uma página HTML, renderiza quadro a quadro e entrega um MP4 com legenda, trilha e efeitos sonoros.
+Skill de agente para criar vídeos de forma rápida para as redes sociais: Instagram, TikTok, LinkedIn e X (Twitter).
 
-Tudo é código. Cada quadro depende só do tempo, então imagem e som não saem de sincronia e qualquer ajuste pode ser refeito.
+Você manda uma ideia, um texto ou a gravação da sua voz. O agente faz o roteiro, a animação, a legenda, a trilha e os efeitos sonoros, e entrega um MP4 pronto para postar. Serve para reels, anúncios, lançamentos, teasers de app, vídeos explicativos e retrospectivas de fotos.
+
+O vídeo é feito por código, sem abrir editor. Para mudar uma frase, uma cor ou a música, é só pedir e renderizar de novo.
 
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
