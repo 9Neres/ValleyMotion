@@ -5,82 +5,284 @@ voz.py palavras voz.wav palavras.json --modelo PASTA   (grava também dados.js c
 voz.py tratar voz.wav tratada.wav [--estilo perto|natural] [--ruido 10]     som de locução próxima: limpa, encorpa e nivela
 voz.py mixar filme.mp4 voz.wav final.mp4 [--musica trilha.wav] [--fundo .45] [--abaixa 11] [--sfx .8]
    com --musica: a trilha fica baixa sob a fala e sobe sozinha nas pausas de 0,6 s ou mais"""
-import argparse,json,subprocess,sys,tempfile,wave,pathlib,glob
+
+import argparse, json, subprocess, sys, tempfile, wave, pathlib, glob
 import numpy as np
-a=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawTextHelpFormatter);s=a.add_subparsers(dest='c',required=True)
-q=s.add_parser('cortar');q.add_argument('ent');q.add_argument('sai');q.add_argument('--vel',type=float,default=1.1);q.add_argument('--limiar',type=float,default=-41);q.add_argument('--pausa',type=float,default=.12)
-q=s.add_parser('palavras');q.add_argument('ent');q.add_argument('sai');q.add_argument('--modelo',required=True)
-q=s.add_parser('mixar');q.add_argument('video');q.add_argument('voz');q.add_argument('sai');q.add_argument('--fundo',type=float,default=.45)
-q.add_argument('--musica');q.add_argument('--abaixa',type=float,default=11);q.add_argument('--sfx',type=float,default=.8)
-q=s.add_parser('tratar');q.add_argument('ent');q.add_argument('sai');q.add_argument('--estilo',choices=['perto','natural'],default='perto');q.add_argument('--ruido',type=float,default=10)
-A=a.parse_args();T=pathlib.Path(tempfile.mkdtemp());ff=lambda *x:subprocess.run(['ffmpeg','-y','-loglevel','error',*map(str,x)],check=True)
-def ler(f,sr):
-    ff('-i',f,'-ar',sr,'-ac',1,'-af','highpass=f=75',T/'i.wav');w=wave.open(str(T/'i.wav'));return np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768.
-dur=lambda f:float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(f)],capture_output=True,text=True).stdout)
-if A.c=='cortar':
-    SR=48000;x=ler(A.ent,SR);h=480;n=len(x)//h;on=20*np.log10(np.sqrt((x[:n*h].reshape(n,h)**2).mean(1))+1e-6)>A.limiar
+
+a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+s = a.add_subparsers(dest='c', required=True)
+q = s.add_parser('cortar')
+q.add_argument('ent')
+q.add_argument('sai')
+q.add_argument('--vel', type=float, default=1.1)
+q.add_argument('--limiar', type=float, default=-41)
+q.add_argument('--pausa', type=float, default=0.12)
+q = s.add_parser('palavras')
+q.add_argument('ent')
+q.add_argument('sai')
+q.add_argument('--modelo', required=True)
+q = s.add_parser('mixar')
+q.add_argument('video')
+q.add_argument('voz')
+q.add_argument('sai')
+q.add_argument('--fundo', type=float, default=0.45)
+q.add_argument('--musica')
+q.add_argument('--abaixa', type=float, default=11)
+q.add_argument('--sfx', type=float, default=0.8)
+q = s.add_parser('tratar')
+q.add_argument('ent')
+q.add_argument('sai')
+q.add_argument('--estilo', choices=['perto', 'natural'], default='perto')
+q.add_argument('--ruido', type=float, default=10)
+A = a.parse_args()
+T = pathlib.Path(tempfile.mkdtemp())
+ff = lambda *x: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *map(str, x)], check=True)
+
+
+def ler(f, sr):
+    ff('-i', f, '-ar', sr, '-ac', 1, '-af', 'highpass=f=75', T / 'i.wav')
+    w = wave.open(str(T / 'i.wav'))
+    return np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768.0
+
+
+dur = lambda f: float(
+    subprocess.run(
+        ['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)],
+        capture_output=True,
+        text=True,
+    ).stdout
+)
+if A.c == 'cortar':
+    SR = 48000
+    x = ler(A.ent, SR)
+    h = 480
+    n = len(x) // h
+    on = 20 * np.log10(np.sqrt((x[: n * h].reshape(n, h) ** 2).mean(1)) + 1e-6) > A.limiar
+
     def trechos():
-        i=0
-        while i<n:
-            j=i
-            while j<n and on[j]==on[i]:j+=1
-            yield bool(on[i]),i,j;i=j
-    for v,i,j in list(trechos()):
-        if not v and j-i<10:on[i:j]=True          # oclusão dentro da palavra não é pausa
-    for v,i,j in list(trechos()):
-        if v and j-i<9:on[i:j]=False              # estalo de boca
-    sp=[(i/100,j/100) for v,i,j in trechos() if v]
-    if not sp:sys.exit('Nenhuma fala acima do limiar: tente --limiar -50')
-    out=np.zeros(0);X=int(.008*SR);r=np.linspace(0,1,X);m=[]
-    for k,(i,j) in enumerate(sp):
-        ga=i-sp[k-1][1] if k else 9;gb=sp[k+1][0]-j if k+1<len(sp) else 9
-        i,j=max(0,i-min(.035,ga/2)),j+min(A.pausa if gb>.4 else .05,gb/2);c=x[int(i*SR):int(j*SR)].copy();c[:X]*=r;c[-X:]*=r[::-1]
-        p=max(0,len(out)-X);m.append({'de':round(i,3),'ate':round(j,3),'novo':round(p/SR/A.vel,3)});o=np.zeros(p+len(c));o[:len(out)]=out;o[p:]+=c;out=o
-    w=wave.open(str(T/'c.wav'),'wb');w.setparams((1,2,SR,0,'NONE',''));w.writeframes((np.clip(out,-1,1)*32767).astype('<i2').tobytes());w.close()
-    ff('-i',T/'c.wav','-af',f'atempo={A.vel},acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=1.5,loudnorm=I=-15:TP=-1.5:LRA=7','-ar',SR,A.sai)
-    pathlib.Path(A.sai).with_suffix('.mapa.json').write_text(json.dumps(m));print(f'{dur(A.ent):.1f}s -> {dur(A.sai):.1f}s, {len(sp)} trechos')
-elif A.c=='palavras':
-    try:import sherpa_onnx
-    except ImportError:sys.exit('Falta sherpa-onnx: pip install sherpa-onnx')
-    d=next(iter(glob.glob(A.modelo+'/**/tokens.txt',recursive=True)),None) or sys.exit('tokens.txt não encontrado em '+A.modelo);d=pathlib.Path(d).parent
-    f=lambda k:str(next(iter(sorted(d.glob(k+'*.onnx')))));R=sherpa_onnx.OfflineRecognizer.from_transducer(encoder=f('encoder'),decoder=f('decoder'),joiner=f('joiner'),tokens=str(d/'tokens.txt'),model_type='nemo_transducer',num_threads=2)
-    x=ler(A.ent,16000).astype(np.float32);W=[];p=0
-    while p<len(x):
-        fim=min(len(x),p+20*16000)
-        if fim<len(x):                             # quebra no ponto mais quieto dos últimos 4 s
-            z=x[fim-64000:fim];e=np.convolve(z**2,np.ones(1600),'valid');fim=fim-64000+int(e.argmin())+800
-        st=R.create_stream();st.accept_waveform(16000,np.concatenate([x[p:fim],np.zeros(8000,np.float32)]));R.decode_stream(st);novo=True
-        for k,t in zip(st.result.tokens,st.result.timestamps):
-            if novo or k[:1] in ' ▁':W.append([round(p/16000+t,2),k.strip(' ▁')])
-            else:W[-1][1]+=k
-            novo=False
-        p=fim
-    pathlib.Path(A.sai).write_text(json.dumps(W,ensure_ascii=False));
-    y=ler(A.ent,48000);n=len(y)//800;e=np.sqrt((y[:n*800].reshape(n,800)**2).mean(1));e=np.convolve(e/(e.max()+1e-9),np.ones(3)/3,'same')
-    pathlib.Path(A.sai).with_name('dados.js').write_text('const VOZ='+json.dumps([round(float(q),3) for q in e])+';const W='+json.dumps(W,ensure_ascii=False)+';')   # para o film.html
-    print(' '.join(f'{w}@{t}' for t,w in W))
-elif A.c=='tratar':
+        i = 0
+        while i < n:
+            j = i
+            while j < n and on[j] == on[i]:
+                j += 1
+            yield bool(on[i]), i, j
+            i = j
+
+    for v, i, j in list(trechos()):
+        if not v and j - i < 10:
+            on[i:j] = True  # oclusão dentro da palavra não é pausa
+    for v, i, j in list(trechos()):
+        if v and j - i < 9:
+            on[i:j] = False  # estalo de boca
+    sp = [(i / 100, j / 100) for v, i, j in trechos() if v]
+    if not sp:
+        sys.exit('Nenhuma fala acima do limiar: tente --limiar -50')
+    out = np.zeros(0)
+    X = int(0.008 * SR)
+    r = np.linspace(0, 1, X)
+    m = []
+    for k, (i, j) in enumerate(sp):
+        ga = i - sp[k - 1][1] if k else 9
+        gb = sp[k + 1][0] - j if k + 1 < len(sp) else 9
+        i, j = max(0, i - min(0.035, ga / 2)), j + min(A.pausa if gb > 0.4 else 0.05, gb / 2)
+        c = x[int(i * SR) : int(j * SR)].copy()
+        c[:X] *= r
+        c[-X:] *= r[::-1]
+        p = max(0, len(out) - X)
+        m.append({'de': round(i, 3), 'ate': round(j, 3), 'novo': round(p / SR / A.vel, 3)})
+        o = np.zeros(p + len(c))
+        o[: len(out)] = out
+        o[p:] += c
+        out = o
+    w = wave.open(str(T / 'c.wav'), 'wb')
+    w.setparams((1, 2, SR, 0, 'NONE', ''))
+    w.writeframes((np.clip(out, -1, 1) * 32767).astype('<i2').tobytes())
+    w.close()
+    ff(
+        '-i',
+        T / 'c.wav',
+        '-af',
+        f'atempo={A.vel},acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=1.5,loudnorm=I=-15:TP=-1.5:LRA=7',
+        '-ar',
+        SR,
+        A.sai,
+    )
+    pathlib.Path(A.sai).with_suffix('.mapa.json').write_text(json.dumps(m))
+    print(f'{dur(A.ent):.1f}s -> {dur(A.sai):.1f}s, {len(sp)} trechos')
+elif A.c == 'palavras':
+    try:
+        import sherpa_onnx
+    except ImportError:
+        sys.exit('Falta sherpa-onnx: pip install sherpa-onnx')
+    d = next(iter(glob.glob(A.modelo + '/**/tokens.txt', recursive=True)), None) or sys.exit(
+        'tokens.txt não encontrado em ' + A.modelo
+    )
+    d = pathlib.Path(d).parent
+    f = lambda k: str(next(iter(sorted(d.glob(k + '*.onnx')))))
+    R = sherpa_onnx.OfflineRecognizer.from_transducer(
+        encoder=f('encoder'),
+        decoder=f('decoder'),
+        joiner=f('joiner'),
+        tokens=str(d / 'tokens.txt'),
+        model_type='nemo_transducer',
+        num_threads=2,
+    )
+    x = ler(A.ent, 16000).astype(np.float32)
+    W = []
+    p = 0
+    while p < len(x):
+        fim = min(len(x), p + 20 * 16000)
+        if fim < len(x):  # quebra no ponto mais quieto dos últimos 4 s
+            z = x[fim - 64000 : fim]
+            e = np.convolve(z**2, np.ones(1600), 'valid')
+            fim = fim - 64000 + int(e.argmin()) + 800
+        st = R.create_stream()
+        st.accept_waveform(16000, np.concatenate([x[p:fim], np.zeros(8000, np.float32)]))
+        R.decode_stream(st)
+        novo = True
+        for k, t in zip(st.result.tokens, st.result.timestamps):
+            if novo or k[:1] in ' ▁':
+                W.append([round(p / 16000 + t, 2), k.strip(' ▁')])
+            else:
+                W[-1][1] += k
+            novo = False
+        p = fim
+    pathlib.Path(A.sai).write_text(json.dumps(W, ensure_ascii=False))
+    y = ler(A.ent, 48000)
+    n = len(y) // 800
+    e = np.sqrt((y[: n * 800].reshape(n, 800) ** 2).mean(1))
+    e = np.convolve(e / (e.max() + 1e-9), np.ones(3) / 3, 'same')
+    pathlib.Path(A.sai).with_name('dados.js').write_text(
+        'const VOZ='
+        + json.dumps([round(float(q), 3) for q in e])
+        + ';const W='
+        + json.dumps(W, ensure_ascii=False)
+        + ';'
+    )  # para o film.html
+    print(' '.join(f'{w}@{t}' for t, w in W))
+elif A.c == 'tratar':
     # alvo: energia forte em 250-500 Hz, queda suave acima de 1 kHz, quase nada abaixo de 80 Hz, nível constante
-    eq='equalizer=f=220:t=q:w=1:g=2,equalizer=f=430:t=q:w=1.2:g=-1.5,equalizer=f=3300:t=q:w=1:g=2.5,highshelf=f=9500:g=-2.5' if A.estilo=='perto' else 'equalizer=f=300:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1:g=1.5'
-    ff('-i',A.ent,'-af',f'aformat=channel_layouts=mono,highpass=f=80:p=2,'+(f'afftdn=nr={A.ruido}:nf=-45,' if A.ruido>0 else '')+eq+',deesser=i=0.35:m=0.5:f=0.5,acompressor=threshold=-22dB:ratio=3:attack=6:release=110:makeup=2,acompressor=threshold=-12dB:ratio=6:attack=2:release=60,loudnorm=I=-16:TP=-1.5:LRA=5','-ar',48000,A.sai);print(A.sai)
+    eq = (
+        'equalizer=f=220:t=q:w=1:g=2,equalizer=f=430:t=q:w=1.2:g=-1.5,equalizer=f=3300:t=q:w=1:g=2.5,highshelf=f=9500:g=-2.5'
+        if A.estilo == 'perto'
+        else 'equalizer=f=300:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1:g=1.5'
+    )
+    ff(
+        '-i',
+        A.ent,
+        '-af',
+        f'aformat=channel_layouts=mono,highpass=f=80:p=2,'
+        + (f'afftdn=nr={A.ruido}:nf=-45,' if A.ruido > 0 else '')
+        + eq
+        + ',deesser=i=0.35:m=0.5:f=0.5,acompressor=threshold=-22dB:ratio=3:attack=6:release=110:makeup=2,acompressor=threshold=-12dB:ratio=6:attack=2:release=60,loudnorm=I=-16:TP=-1.5:LRA=5',
+        '-ar',
+        48000,
+        A.sai,
+    )
+    print(A.sai)
 elif A.musica:
     import re
-    d=dur(A.video);SR=48000;N=int(d*SR)
+
+    d = dur(A.video)
+    SR = 48000
+    N = int(d * SR)
+
     def st(f):
-        r=subprocess.run(['ffmpeg','-loglevel','error','-i',str(f),'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout;x=np.frombuffer(r,np.float32).reshape(-1,2).astype(float)[:N];o=np.zeros((N,2));o[:len(x)]=x;return o
-    lufs=lambda f:float(re.findall(r'I:\s+(-?[\d.]+) LUFS',subprocess.run(['ffmpeg','-hide_banner','-i',str(f),'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr)[-1])
-    niv=lambda x,f,alvo:x*10**((alvo-lufs(f))/20)
-    v=niv(st(A.voz),A.voz,-16);m=niv(st(A.musica),A.musica,-15.5);fx=st(A.video)*A.sfx
-    h=480;n=N//h;e=np.sqrt((v[:n*h].mean(1).reshape(n,h)**2).mean(1));on=e>10**(-42/20);g=np.ones(n);i=0
-    while i<n:                                      # presença de voz com pausas curtas preenchidas
-        j=i
-        while j<n and on[j]==on[i]:j+=1
-        if on[i] or j-i<60:g[i:j]=0
-        i=j
-    k=np.concatenate([np.linspace(0,1,40),np.linspace(1,0,25)]);k/=k.sum();g=np.clip(np.convolve(np.pad(g,40,'edge'),k,'same')[40:-40],0,1)
-    G=np.interp(np.arange(N),np.arange(n)*h,10**(-A.abaixa*(1-g)/20));fg=np.interp(np.arange(N),np.arange(n)*h,10**(-3*(1-g)/20))
-    y=v+m*G[:,None]+fx*fg[:,None];y/=max(1,np.abs(y).max());w=wave.open(str(T/'m.wav'),'wb');w.setparams((2,2,SR,0,'NONE',''));w.writeframes((y*32767).astype('<i2').tobytes());w.close()
-    q=-14-lufs(T/'m.wav');ff('-i',A.video,'-i',T/'m.wav','-map','0:v','-map','1:a','-c:v','copy','-af',f'volume={q:.2f}dB,aresample=192000,alimiter=limit=0.82:level=disabled:attack=2:release=80,aresample=48000','-c:a','aac','-b:a','256k','-t',d,'-movflags','+faststart',A.sai);print(A.sai)
+        r = subprocess.run(
+            ['ffmpeg', '-loglevel', 'error', '-i', str(f), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'],
+            capture_output=True,
+        ).stdout
+        x = np.frombuffer(r, np.float32).reshape(-1, 2).astype(float)[:N]
+        o = np.zeros((N, 2))
+        o[: len(x)] = x
+        return o
+
+    lufs = lambda f: float(
+        re.findall(
+            r'I:\s+(-?[\d.]+) LUFS',
+            subprocess.run(
+                ['ffmpeg', '-hide_banner', '-i', str(f), '-af', 'ebur128', '-f', 'null', '-'],
+                capture_output=True,
+                text=True,
+            ).stderr,
+        )[-1]
+    )
+    niv = lambda x, f, alvo: x * 10 ** ((alvo - lufs(f)) / 20)
+    v = niv(st(A.voz), A.voz, -16)
+    m = niv(st(A.musica), A.musica, -15.5)
+    fx = st(A.video) * A.sfx
+    h = 480
+    n = N // h
+    e = np.sqrt((v[: n * h].mean(1).reshape(n, h) ** 2).mean(1))
+    on = e > 10 ** (-42 / 20)
+    g = np.ones(n)
+    i = 0
+    while i < n:  # presença de voz com pausas curtas preenchidas
+        j = i
+        while j < n and on[j] == on[i]:
+            j += 1
+        if on[i] or j - i < 60:
+            g[i:j] = 0
+        i = j
+    k = np.concatenate([np.linspace(0, 1, 40), np.linspace(1, 0, 25)])
+    k /= k.sum()
+    g = np.clip(np.convolve(np.pad(g, 40, 'edge'), k, 'same')[40:-40], 0, 1)
+    G = np.interp(np.arange(N), np.arange(n) * h, 10 ** (-A.abaixa * (1 - g) / 20))
+    fg = np.interp(np.arange(N), np.arange(n) * h, 10 ** (-3 * (1 - g) / 20))
+    y = v + m * G[:, None] + fx * fg[:, None]
+    y /= max(1, np.abs(y).max())
+    w = wave.open(str(T / 'm.wav'), 'wb')
+    w.setparams((2, 2, SR, 0, 'NONE', ''))
+    w.writeframes((y * 32767).astype('<i2').tobytes())
+    w.close()
+    q = -14 - lufs(T / 'm.wav')
+    ff(
+        '-i',
+        A.video,
+        '-i',
+        T / 'm.wav',
+        '-map',
+        '0:v',
+        '-map',
+        '1:a',
+        '-c:v',
+        'copy',
+        '-af',
+        f'volume={q:.2f}dB,aresample=192000,alimiter=limit=0.82:level=disabled:attack=2:release=80,aresample=48000',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '256k',
+        '-t',
+        d,
+        '-movflags',
+        '+faststart',
+        A.sai,
+    )
+    print(A.sai)
 else:
-    d=dur(A.video)
-    ff('-i',A.video,'-i',A.voz,'-filter_complex',f'[1:a]aresample=48000,pan=stereo|c0=c0|c1=c0,apad=whole_dur={d},asplit[v][k];[0:a]volume={A.fundo}[m];[m][k]sidechaincompress=threshold=0.03:ratio=3:attack=15:release=220[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=8,aresample=48000[a]','-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','256k','-t',d,'-movflags','+faststart',A.sai);print(A.sai)
+    d = dur(A.video)
+    ff(
+        '-i',
+        A.video,
+        '-i',
+        A.voz,
+        '-filter_complex',
+        f'[1:a]aresample=48000,pan=stereo|c0=c0|c1=c0,apad=whole_dur={d},asplit[v][k];[0:a]volume={A.fundo}[m];[m][k]sidechaincompress=threshold=0.03:ratio=3:attack=15:release=220[b];[v][b]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=8,aresample=48000[a]',
+        '-map',
+        '0:v',
+        '-map',
+        '[a]',
+        '-c:v',
+        'copy',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '256k',
+        '-t',
+        d,
+        '-movflags',
+        '+faststart',
+        A.sai,
+    )
+    print(A.sai)

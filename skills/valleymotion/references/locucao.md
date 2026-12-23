@@ -18,7 +18,7 @@ Peça ao usuário para gravar: microfone a um palmo, sala com tecido, uma frase 
 Escreva como se fala: frase de 5 a 12 palavras, uma ideia, ordem direta. `[2.5]` numa linha deixa espaço para a montagem.
 
 ## Regras
-- **Nome próprio e marca saem errados na transcrição** ("valem option" no lugar de "ValleyMotion"). Corrija pelo contexto antes de pôr na tela. Trecho duvidoso: escreva o provável e avise o usuário.
+- **Nome próprio e marca saem errados na transcrição** ("cap cut" no lugar de "CapCut"). Corrija pelo contexto antes de pôr na tela. Trecho duvidoso: escreva o provável e avise o usuário.
 - **Legenda e imagem têm papéis separados.** A legenda acompanha a voz, 1 a 3 palavras por vez, sempre no mesmo lugar (`grupos` + `legenda`). A imagem mostra o que a palavra significa. Título ou número grande na tela: esconda a legenda naquele trecho.
 - **Som desligado:** o vídeo precisa ser entendido só pela tela. Nome, benefício e preço sempre escritos.
 - Texto que troca no mesmo lugar: a saída do anterior termina antes da entrada do próximo (0,15 s de folga).
