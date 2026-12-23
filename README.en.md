@@ -36,6 +36,7 @@ Optional:
 
 - Blender, for 3D objects. The skill only uses it if it is already installed. Without it, the video is made in 2D.
 - `sherpa-onnx` and a speech model, so captions follow the person speaking in the video.
+- [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet/releases), to remove noise from the voice. Download `deep-filter` for your system and put it on your PATH. Without it, the skill uses a simpler filter.
 
 ## Setup
 
@@ -114,7 +115,7 @@ The visual standard is in [estilo-da-casa.md](./skills/valleymotion/references/e
 | `logos.py` | Downloads official logos as SVG. |
 | `capa.py` | Creates the Reel cover and a preview of the profile crop. |
 | `blender3d.py` | Finds an installed Blender and renders objects with a transparent background. |
-| `voz.py` | Removes pauses from speech, cleans the recording and times the words for captions. |
+| `voz.py` | Removes noise, echo and pauses from speech, times the words for captions and mixes with the voice up front. |
 | `sound.py` and `trilha.py` | Sound effects and supporting music. |
 
 ### Examples
@@ -157,6 +158,7 @@ ValleyMotion
 | [FFmpeg](https://ffmpeg.org/) | Cuts, encodes the video and processes audio |
 | [Blender](https://www.blender.org/) | 3D objects, optional |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Word timing for captions |
+| [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Voice noise removal, optional |
 | [Fontsource](https://fontsource.org/) | Fonts used in the examples |
 | [Iconify](https://iconify.design/) and [Simple Icons](https://simpleicons.org/) | Logos as SVG |
 
