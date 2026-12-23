@@ -6,8 +6,8 @@
 3. **Código 3:** faça tudo em 2D (`put3`, degradês, SVG, `slices`, `popart`, `tunnel`, `pixelart`). Não instale Blender nem `bpy`, não interrompa o trabalho; diga em uma linha no fim que o filme saiu sem 3D.
 4. Blender instalado não obriga a usar. Vale quando o objeto gira, reflete, tem material ou é atravessado pela câmera. Texto, interface e gráfico ficam melhores e mais rápidos em 2D.
 
-**Onde a skill roda importa.** Numa conversa na nuvem (claude.ai), o comando procura no ambiente do Claude, não no computador do usuário: o Blender dele não aparece. Se ele disser que tem Blender e a checagem der 3:
-- com Claude Code no computador dele, a skill acha e usa sozinha;
+**Onde a skill roda importa.** Num agente que roda na nuvem, o comando procura naquele ambiente, não no computador do usuário: o Blender dele não aparece. Se ele disser que tem Blender e a checagem der 3:
+- com um agente no computador dele, a skill acha e usa sozinha;
 - na nuvem, entregue o filme em 2D com `fallback` e ofereça `cena.py` + `blender3d.py` e o comando pronto. Ele roda, manda a pasta de PNGs em zip, e o mesmo film.html passa a usar o 3D sem mudar código.
 
 Instalado em lugar incomum: `BLENDER=/caminho/do/blender`.

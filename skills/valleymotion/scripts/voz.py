@@ -3,7 +3,6 @@
 voz.py cortar gravacao.m4a voz.wav [--vel 1.1] [--limiar -41] [--pausa .12]
 voz.py palavras voz.wav palavras.json --modelo PASTA   (grava também dados.js com W e VOZ; sherpa-onnx, modelo transducer NeMo com pontuação)
 voz.py tratar voz.wav tratada.wav [--estilo perto|natural] [--ruido 10]     som de locução próxima: limpa, encorpa e nivela
-voz.py falar fala.txt voz.wav --modelo PASTA [--voz pm_alex] [--vel 1.05]     voz sintética (kokoro-onnx); linha [0.8] = pausa em s
 voz.py mixar filme.mp4 voz.wav final.mp4 [--musica trilha.wav] [--fundo .45] [--abaixa 11] [--sfx .8]
    com --musica: a trilha fica baixa sob a fala e sobe sozinha nas pausas de 0,6 s ou mais"""
 import argparse,json,subprocess,sys,tempfile,wave,pathlib,glob
@@ -14,7 +13,6 @@ q=s.add_parser('palavras');q.add_argument('ent');q.add_argument('sai');q.add_arg
 q=s.add_parser('mixar');q.add_argument('video');q.add_argument('voz');q.add_argument('sai');q.add_argument('--fundo',type=float,default=.45)
 q.add_argument('--musica');q.add_argument('--abaixa',type=float,default=11);q.add_argument('--sfx',type=float,default=.8)
 q=s.add_parser('tratar');q.add_argument('ent');q.add_argument('sai');q.add_argument('--estilo',choices=['perto','natural'],default='perto');q.add_argument('--ruido',type=float,default=10)
-q=s.add_parser('falar');q.add_argument('ent');q.add_argument('sai');q.add_argument('--modelo',required=True);q.add_argument('--voz',default='pm_alex');q.add_argument('--vel',type=float,default=1.05)
 A=a.parse_args();T=pathlib.Path(tempfile.mkdtemp());ff=lambda *x:subprocess.run(['ffmpeg','-y','-loglevel','error',*map(str,x)],check=True)
 def ler(f,sr):
     ff('-i',f,'-ar',sr,'-ac',1,'-af','highpass=f=75',T/'i.wav');w=wave.open(str(T/'i.wav'));return np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768.
@@ -65,18 +63,6 @@ elif A.c=='tratar':
     # alvo: energia forte em 250-500 Hz, queda suave acima de 1 kHz, quase nada abaixo de 80 Hz, nível constante
     eq='equalizer=f=220:t=q:w=1:g=2,equalizer=f=430:t=q:w=1.2:g=-1.5,equalizer=f=3300:t=q:w=1:g=2.5,highshelf=f=9500:g=-2.5' if A.estilo=='perto' else 'equalizer=f=300:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1:g=1.5'
     ff('-i',A.ent,'-af',f'aformat=channel_layouts=mono,highpass=f=80:p=2,'+(f'afftdn=nr={A.ruido}:nf=-45,' if A.ruido>0 else '')+eq+',deesser=i=0.35:m=0.5:f=0.5,acompressor=threshold=-22dB:ratio=3:attack=6:release=110:makeup=2,acompressor=threshold=-12dB:ratio=6:attack=2:release=60,loudnorm=I=-16:TP=-1.5:LRA=5','-ar',48000,A.sai);print(A.sai)
-elif A.c=='falar':
-    try:from kokoro_onnx import Kokoro
-    except ImportError:sys.exit('Falta kokoro-onnx: pip install kokoro-onnx (modelos nas releases model-files-v1.0 do GitHub thewh1teagle/kokoro-onnx)')
-    import re
-    d=pathlib.Path(A.modelo);K=Kokoro(str(next(d.glob('k*.onnx'))),str(next(p for p in [*d.glob('voices*.bin'),*d.glob('k.bin')])));out=[]
-    for l in pathlib.Path(A.ent).read_text().splitlines():
-        l=l.strip()
-        if not l:continue
-        m=re.fullmatch(r'\[([\d.]+)\]',l)
-        if m:out.append(np.zeros(int(float(m[1])*24000)));continue
-        x,_=K.create(l,voice=A.voz,speed=A.vel,lang='pt-br');on=np.flatnonzero(np.abs(x)>.012);x=x[max(0,on[0]-480):on[-1]+1900].copy();x[-900:]*=np.linspace(1,0,900);out+=[x,np.zeros(int(.16*24000))]
-    x=np.concatenate(out);w=wave.open(str(T/'f.wav'),'wb');w.setparams((1,2,24000,0,'NONE',''));w.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes());w.close();ff('-i',T/'f.wav','-ar',48000,A.sai);print(A.sai,f'{len(x)/24000:.2f}s')
 elif A.musica:
     import re
     d=dur(A.video);SR=48000;N=int(d*SR)

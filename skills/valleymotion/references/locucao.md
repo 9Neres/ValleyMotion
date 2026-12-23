@@ -14,11 +14,11 @@ Leia só quando houver áudio gravado ou alguém falando no vídeo. A voz define
 Alvo: corpo forte em 250-500 Hz, queda suave acima de 1 kHz, quase nada abaixo de 80 Hz, nível que varia pouco (cerca de 2 dB de um segundo para outro), sem eco. É voz **perto**, conversada.
 `voz.py tratar voz.wav tratada.wav` faz isso: corta o ronco, reduz ruído, encorpa, abre a presença em 3 kHz, segura o "s" e nivela. `--ruido 0` se a gravação já é limpa; `--estilo natural` se ficou abafada.
 Peça ao usuário para gravar: microfone a um palmo, sala com tecido, uma frase por fôlego, como quem conta a um amigo. Tratamento não conserta eco de cômodo vazio.
-**Narração sintética, só se o usuário pedir:** `voz.py falar fala.txt voz.wav --modelo PASTA` gera uma guia em português (vozes `pm_alex`, `pm_santa`, `pf_dora`). Serve para rascunho e demonstração; avise que é sintética e ofereça trocar pela voz real. Não imite a voz de uma pessoa.
+**Sem gravação:** não invente narração. Faça o vídeo com texto na tela e trilha, ou peça ao usuário para gravar. Não imite a voz de uma pessoa.
 Escreva como se fala: frase de 5 a 12 palavras, uma ideia, ordem direta. `[2.5]` numa linha deixa espaço para a montagem.
 
 ## Regras
-- **Nome próprio e marca saem errados na transcrição** ("Cloud" no lugar de "Claude"). Corrija pelo contexto antes de pôr na tela. Trecho duvidoso: escreva o provável e avise o usuário.
+- **Nome próprio e marca saem errados na transcrição** ("valem option" no lugar de "ValleyMotion"). Corrija pelo contexto antes de pôr na tela. Trecho duvidoso: escreva o provável e avise o usuário.
 - **Legenda e imagem têm papéis separados.** A legenda acompanha a voz, 1 a 3 palavras por vez, sempre no mesmo lugar (`grupos` + `legenda`). A imagem mostra o que a palavra significa. Título ou número grande na tela: esconda a legenda naquele trecho.
 - **Som desligado:** o vídeo precisa ser entendido só pela tela. Nome, benefício e preço sempre escritos.
 - Texto que troca no mesmo lugar: a saída do anterior termina antes da entrada do próximo (0,15 s de folga).

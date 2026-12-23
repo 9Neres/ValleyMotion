@@ -19,6 +19,6 @@ Leia sempre que a fala citar algo que existe. Ilustração genérica é a últim
 - A foto precisa provar a palavra. "Cidade" pede cidade, não um prédio qualquer com pessoas de terno.
 
 ## Trazer para o ambiente
-Na nuvem o terminal não baixa desses sites. Abra a busca no navegador do usuário, pegue os endereços das imagens da página e mostre cada foto em tela cheia numa camada própria, em duas metades; as capturas chegam como arquivo. Junte com PIL e amplie para 1080 de largura: com filtro e grão, 790 px de origem bastam. Cursor fora da área. Se a página pedir login ou prova de humano, pare e avise.
+Baixe pelo botão oficial do banco de fotos ou peça ao usuário para baixar e anexar. Se o terminal não alcançar o site, não contorne o bloqueio: passe a lista de links e espere os arquivos. Com filtro e grão, 800 px de largura bastam para 1080. Página com login ou prova de humano: pare e avise.
 
 Na entrega, diga de onde vieram as fotos e o que precisa de permissão.

@@ -68,7 +68,6 @@ python3 $S/voz.py mixar base.mp4 tratada.wav final.mp4 --musica trilha.wav
 - `clipe.py`: FFmpeg. Nunca altera o vídeo original. Com `--mapa`, use a mesma `--vel` do `voz.py cortar`.
 - `render.py`: `playwright`, `numpy`, Chromium e FFmpeg. O `film.html` precisa de `motion.js` e `base.css` na mesma pasta.
 - `voz.py palavras`: `sherpa-onnx` e a pasta de um modelo de fala. Também grava `dados.js`, usado pela legenda.
-- `voz.py falar`: `kokoro-onnx` e os modelos. Gera narração sintética, que serve só como guia.
 - `blender3d.py --checar`: sai com código 0 se há Blender e 3 se não há. No segundo caso, siga em 2D e não instale nada.
 - `logos.py`: npm e acesso à internet.
 
