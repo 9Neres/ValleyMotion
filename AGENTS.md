@@ -31,10 +31,11 @@ Rode dentro da pasta do filme. `S` é o caminho dos scripts: `S=<repositório>/s
 | `python3 $S/render.py film.html novo.mp4 --som-em filme.mp4` | Refaz só o som de um vídeo pronto. |
 | `python3 $S/sound.py --catalogo sons.wav` | Grava todos os efeitos em sequência, para ouvir. |
 | `python3 $S/trilha.py trilha.wav --dur 30 --estilo cinema` | Cria uma trilha de 30 segundos. |
-| `python3 $S/voz.py cortar gravacao.m4a voz.wav` | Tira respiros e pausas da gravação. |
-| `python3 $S/voz.py tratar voz.wav tratada.wav` | Limpa, encorpa e nivela a voz. |
+| `python3 $S/voz.py limpar gravacao.m4a limpa.wav` | Tira ruído e eco da gravação, sem mudar a duração. |
+| `python3 $S/voz.py cortar limpa.wav voz.wav` | Tira respiros e pausas da gravação. |
+| `python3 $S/voz.py tratar voz.wav tratada.wav` | Clareia e nivela a voz. `--estilo perto` encorpa voz fina. |
 | `python3 $S/voz.py palavras voz.wav palavras.json --modelo PASTA` | Mede o instante de cada palavra. |
-| `python3 $S/voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav` | Junta voz, trilha e efeitos. |
+| `python3 $S/voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav` | Junta voz, trilha e efeitos, com a voz na frente. Mostra quantos dB ela ficou acima do fundo. |
 | `python3 $S/blender3d.py --checar` | Diz se há Blender instalado. |
 
 ### Ordem para editar um vídeo gravado
@@ -51,7 +52,8 @@ python3 $S/render.py film.html filme.mp4
 ### Quando alguém fala no vídeo
 
 ```bash
-python3 $S/voz.py cortar bruto.mp4 voz.wav --vel 1.1
+python3 $S/voz.py limpar bruto.mp4 limpa.wav
+python3 $S/voz.py cortar limpa.wav voz.wav --vel 1.1
 python3 $S/clipe.py cortar bruto.mp4 v/fala --mapa voz.mapa.json --vel 1.1
 python3 $S/voz.py tratar voz.wav tratada.wav
 python3 $S/voz.py palavras tratada.wav palavras.json --modelo PASTA
@@ -67,6 +69,7 @@ python3 $S/voz.py mixar base.mp4 tratada.wav final.mp4 --musica trilha.wav
 
 - `clipe.py`: FFmpeg. Nunca altera o vídeo original. Com `--mapa`, use a mesma `--vel` do `voz.py cortar`.
 - `render.py`: `playwright`, `numpy`, Chromium e FFmpeg. O `film.html` precisa de `motion.js` e `base.css` na mesma pasta.
+- `voz.py limpar`: FFmpeg e `numpy`. Se o `deep-filter` já estiver instalado (no PATH, na variável `DEEP_FILTER` ou em `--denoiser`), usa ele; senão, um filtro mais simples. Não baixe o programa por conta própria.
 - `voz.py palavras`: `sherpa-onnx` e a pasta de um modelo de fala. Também grava `dados.js`, usado pela legenda.
 - `blender3d.py --checar`: sai com código 0 se há Blender e 3 se não há. No segundo caso, siga em 2D e não instale nada.
 - `logos.py`: npm e acesso à internet.

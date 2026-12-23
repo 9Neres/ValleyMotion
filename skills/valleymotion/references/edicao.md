@@ -18,7 +18,8 @@ FILM={...,ready:Promise.all([A.ready,B.ready]),seek(t){wipe(cv);
 
 ## Pessoa falando para a câmera
 ```bash
-python3 $S/voz.py cortar bruto.mp4 voz.wav --vel 1.1
+python3 $S/voz.py limpar bruto.mp4 limpa.wav
+python3 $S/voz.py cortar limpa.wav voz.wav --vel 1.1
 python3 $S/clipe.py cortar bruto.mp4 v/fala --mapa voz.mapa.json --vel 1.1
 ```
 Os dois usam os mesmos cortes, então boca e voz continuam juntas. Use a **mesma** `--vel`.

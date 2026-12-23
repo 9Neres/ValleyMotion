@@ -34,6 +34,7 @@ Opcionais:
 
 - Blender, para objetos 3D. A skill só usa se já estiver instalado. Sem ele, o vídeo sai em 2D.
 - `sherpa-onnx` e um modelo de fala, para a legenda acompanhar quem fala no vídeo.
+- [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet/releases), para tirar o ruído da voz. Baixe o `deep-filter` do seu sistema e deixe no PATH. Sem ele, a skill usa um filtro mais simples.
 
 ## Configuração
 
@@ -112,7 +113,7 @@ O padrão visual está em [estilo-da-casa.md](./skills/valleymotion/references/e
 | `logos.py` | Baixa logos oficiais em SVG. |
 | `capa.py` | Gera a capa do Reel e a prévia no corte do perfil. |
 | `blender3d.py` | Procura o Blender instalado e renderiza objetos com fundo transparente. |
-| `voz.py` | Tira as pausas de quem fala, limpa a gravação e mede as palavras para a legenda. |
+| `voz.py` | Tira ruído, eco e pausas de quem fala, mede as palavras para a legenda e mixa com a voz na frente. |
 | `sound.py` e `trilha.py` | Efeitos sonoros e trilha de apoio. |
 
 ### Exemplos
@@ -155,6 +156,7 @@ ValleyMotion
 | [FFmpeg](https://ffmpeg.org/) | Corta, codifica o vídeo e trata o áudio |
 | [Blender](https://www.blender.org/) | Objetos 3D, opcional |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Tempo de cada palavra, para a legenda |
+| [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Limpeza do ruído da voz, opcional |
 | [Fontsource](https://fontsource.org/) | Fontes dos exemplos |
 | [Iconify](https://iconify.design/) e [Simple Icons](https://simpleicons.org/) | Logos em SVG |
 

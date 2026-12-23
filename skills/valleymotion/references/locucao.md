@@ -3,17 +3,19 @@
 Leia só quando houver áudio gravado ou alguém falando no vídeo. A voz define a duração, as cenas e os instantes. Para a imagem da pessoa falando, siga `edicao.md`.
 
 ## Ordem
-1. **Cortar:** `python3 <skill>/scripts/voz.py cortar gravacao.m4a voz.wav --vel 1.1`. Tira respiros, pausas e estalos com emendas suaves. 1.1x soa natural; acima de 1.15x, pergunte.
-2. **Medir palavras:** `voz.py palavras voz.wav palavras.json --modelo PASTA`. Requer `sherpa-onnx` e um modelo, instalados pelo usuário: não baixe nem execute modelo por conta própria. Testado em português: `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8`, nas releases `asr-models` do GitHub k2-fsa/sherpa-onnx (cerca de 490 MB). Sem rede para isso, peça ao usuário a legenda com tempos exportada do CapCut.
-3. **Conferir o corte:** a transcrição da voz cortada precisa trazer todas as palavras da original. Sumiu sílaba no fim de frase? Use `--limiar -46`.
-4. **Roteiro em batidas** com os tempos da voz já cortada. Nunca com os da gravação original.
-5. **Render** com `--no-base` (só efeitos), trilha com `trilha.py`, depois `voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav`.
-6. **Transcrever o vídeo final** e comparar com a voz cortada: confirma sincronia e se a fala continua inteligível sobre os efeitos.
+1. **Limpar:** `python3 <skill>/scripts/voz.py limpar gravacao.m4a limpa.wav`. Tira ruído e eco sem mudar a duração, então os cortes continuam valendo para a imagem. Faça sempre antes de cortar.
+2. **Cortar:** `voz.py cortar limpa.wav voz.wav --vel 1.1`. Tira respiros, pausas e estalos com emendas suaves. 1.1x soa natural; acima de 1.15x, pergunte.
+3. **Medir palavras:** `voz.py palavras voz.wav palavras.json --modelo PASTA`. Requer `sherpa-onnx` e um modelo, instalados pelo usuário: não baixe nem execute modelo por conta própria. Testado em português: `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8`, nas releases `asr-models` do GitHub k2-fsa/sherpa-onnx (cerca de 490 MB). Sem rede para isso, peça ao usuário a legenda com tempos exportada do CapCut.
+4. **Conferir o corte:** a transcrição da voz cortada precisa trazer todas as palavras da original. Sumiu sílaba no fim de frase? Use `--limiar -46`.
+5. **Roteiro em batidas** com os tempos da voz já cortada. Nunca com os da gravação original.
+6. **Render** com `--no-base` (só efeitos), trilha com `trilha.py`, depois `voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav`.
+7. **Transcrever o vídeo final** e comparar com a voz cortada: confirma sincronia e se a fala continua inteligível sobre os efeitos.
 
 ## Som da voz
-Alvo: corpo forte em 250-500 Hz, queda suave acima de 1 kHz, quase nada abaixo de 80 Hz, nível que varia pouco (cerca de 2 dB de um segundo para outro), sem eco. É voz **perto**, conversada.
-`voz.py tratar voz.wav tratada.wav` faz isso: corta o ronco, reduz ruído, encorpa, abre a presença em 3 kHz, segura o "s" e nivela. `--ruido 0` se a gravação já é limpa; `--estilo natural` se ficou abafada.
-Peça ao usuário para gravar: microfone a um palmo, sala com tecido, uma frase por fôlego, como quem conta a um amigo. Tratamento não conserta eco de cômodo vazio.
+Alvo: voz **clara e perto**, conversada, que se entende no alto-falante do celular. Pouco grave embolado em 200-600 Hz, presença em 2-4 kHz, quase nada abaixo de 80 Hz, nível que varia pouco (cerca de 2 dB de um segundo para outro), sem eco.
+`voz.py tratar voz.wav tratada.wav` faz isso: corta o ronco, tira o que abafa, abre a presença, segura o "s" e nivela. `--estilo perto` se a voz é fina e pede corpo; `--estilo natural` se ficou aguda demais; `--ruido 10` só se a gravação não passou pelo `limpar`.
+**Ruído e eco:** `limpar` usa o DeepFilterNet (`deep-filter`) quando o usuário já tem o programa; sem ele, cai num filtro mais simples e avisa. Não baixe nem execute o programa por conta própria. O eco padrão é 8 dB; acima de 10, palavras começam a sumir, então compare a transcrição antes e depois. Voz seca ou artificial: `--eco 4`.
+Peça ao usuário para gravar: microfone a um palmo, sala com tecido, uma frase por fôlego, como quem conta a um amigo. A limpeza encurta o eco comum de quarto e sala, mas não conserta cômodo vazio.
 **Sem gravação:** não invente narração. Faça o vídeo com texto na tela e trilha, ou peça ao usuário para gravar. Não imite a voz de uma pessoa.
 Escreva como se fala: frase de 5 a 12 palavras, uma ideia, ordem direta. `[2.5]` numa linha deixa espaço para a montagem.
 
