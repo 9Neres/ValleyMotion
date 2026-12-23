@@ -1,0 +1,14 @@
+{
+  "name": "valleymotion",
+  "owner": {
+    "name": "Ricardo Neres"
+  },
+  "plugins": [
+    {
+      "name": "valleymotion",
+      "source": "./",
+      "description": "Video editing and motion graphics for social media."
+    }
+  ],
+  "description": "ValleyMotion plugin marketplace"
+}

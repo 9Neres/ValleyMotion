@@ -1,0 +1,27 @@
+{
+  "name": "valleymotion",
+  "displayName": "ValleyMotion",
+  "description": "Video editing and motion graphics for Instagram, TikTok, LinkedIn and X. Turns raw footage, screen recordings, photos or just an idea into a ready-to-post MP4 with cuts, cinematic grading, animated captions, transitions and kinetic typography.",
+  "author": {
+    "name": "Ricardo Neres",
+    "url": "https://github.com/9Neres"
+  },
+  "homepage": "https://github.com/9Neres/ValleyMotion",
+  "repository": "https://github.com/9Neres/ValleyMotion",
+  "license": "Apache-2.0",
+  "keywords": [
+    "video-editing",
+    "motion-graphics",
+    "reels",
+    "tiktok",
+    "instagram",
+    "linkedin",
+    "captions",
+    "kinetic-typography",
+    "ffmpeg",
+    "blender"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://github.com/9Neres/ValleyMotion#readme",
+  "supportUrl": "https://github.com/9Neres/ValleyMotion/issues"
+}
