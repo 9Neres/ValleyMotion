@@ -2,7 +2,7 @@ name: Verificar e publicar
 
 on:
   push:
-    branches: [main, homolog]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
