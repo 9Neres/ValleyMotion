@@ -84,12 +84,12 @@ python3 $S/voz.py mixar base.mp4 tratada.wav final.mp4 --musica trilha.wav
 
 ## Branches
 
-- `homolog`: desenvolvimento e testes. Toda mudança entra aqui primeiro. O Actions testa, mas não publica nada.
+- `homolog`: desenvolvimento e testes. Toda mudança entra aqui primeiro. É usada localmente e não roda o Actions; antes de enviar, rode `python3 .github/verificar.py`.
 - `main`: o que está publicado. O skills.sh e os diretórios leem daqui. Só recebe mudança por pull request vindo da `homolog`, com merge commit, para manter os prefixos que definem a versão.
 
 Não envie commit direto para a `main`.
 
-Para instalar a versão de teste: `DISABLE_TELEMETRY=1 npx skills add https://github.com/9Neres/ValleyMotion/tree/homolog --skill valleymotion -g -y`.
+Para testar, ligue a pasta `skills/valleymotion` do clone local à pasta de skills do agente e troque de branch com `git switch homolog` ou `git switch main`.
 
 ## Versões
 
