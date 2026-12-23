@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+/* 9 s a 120 BPM. Um ícone, muitas matérias: 3D (ou fallback 2D), luz na letra, inversão, fatias, serigrafia, túnel, pixel.
+   3D opcional: python3 blender3d.py cena-cogumelo.py r/cromo --var cromo --ini 3 --dur 2.5 --fps 15 --size 640 --samples 16
+   (fosco 0-2 s, borracha 2-2.5 s, vidro 2.5-3 s). Sem as pastas r/*, o filme roda com o desenho 2D. */
+@font-face{font-family:Archivo;src:url(node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+body{font-family:Archivo;font-weight:700;letter-spacing:-.05em;color:#0b0d16}.g{font-size:620px;line-height:1;white-space:nowrap}.s{font-size:92px;font-weight:600;letter-spacing:-.035em}
+</style><body><div class="sc" id="bg"></div><div class="c g" id="w1"><span>forma</span></div><canvas class="fx" id="cv" width="1920" height="1080"></canvas><div class="c s" id="fim"><span id="f1">Uma forma,</span></div><div class="c s" id="fim2"><span id="f2">muitas matérias.</span></div>
+<script src="motion.js"></script><script>
+const flat=(a,b,pin,hi)=>(g,t)=>{g.clearRect(0,0,640,640);const q=Math.sin(t*2.2)*.09;g.translate(320,330);g.rotate(q); // cogumelo desenhado: usado quando não há Blender
+ const G=(x0,x1,c)=>{const l=g.createLinearGradient(x0,0,x1,0);l.addColorStop(0,c[0]);l.addColorStop(.35,c[1]);l.addColorStop(.5,c[2]);l.addColorStop(1,c[0]);return l};
+ g.fillStyle=G(-80,80,b);g.beginPath();g.moveTo(-60,-10);g.lineTo(60,-10);g.quadraticCurveTo(66,120,84,180);g.quadraticCurveTo(0,214,-84,180);g.quadraticCurveTo(-66,120,-60,-10);g.fill();
+ const cap=new Path2D('M-220 0C-225 -130 -110 -210 0 -210C110 -210 225 -130 220 0C215 45 -215 45 -220 0Z');g.fillStyle=G(-220,220,a);g.fill(cap);g.save();g.clip(cap);
+ for(let i=0;i<8;i++){const an=i*.785+t*1.9,c=Math.cos(an);if(c<0)continue;g.fillStyle=pin;g.beginPath();g.ellipse(Math.sin(an)*205,-50-rnd(i)*90,34*c*(0.7+rnd(i+4)*.5),30*(.7+rnd(i+4)*.5),0,0,7);g.fill()}
+ if(hi){g.fillStyle=hi;g.beginPath();g.ellipse(-60,-150,90,16,-.25,0,7);g.fill()}g.restore();g.setTransform(1,0,0,1,0,0)};
+const M={fosco:frames('r/fosco',{fallback:flat(['#8f2a16','#ff6a45','#e84a28'],['#77756f','#f1efe8','#cfccc4'],'#f1efe8')}),
+ borracha:frames('r/borracha',{fallback:flat(['#07080c','#30343f','#12141b'],['#07080c','#30343f','#12141b'],'#ff3b30','#ffffff44')}),
+ vidro:frames('r/vidro',{fallback:flat(['#ffb49ecc','#ffe4da99','#ff9d80bb'],['#ffffffcc','#ffffff66','#e8ecf2bb'],'#ffffffcc','#ffffffcc')}),
+ cromo:frames('r/cromo',{fallback:flat(['#1a1f2b','#f4f8ff','#3c4558'],['#1a1f2b','#f4f8ff','#3c4558'],'#0d1118','#ffffff')})};
+const PX=[['....KKKK....','..KKRRRRKK..','.KRRWRRRRRK.','KRRRRRRWWRRK','KRWWRRRWWRRK','KKKKKKKKKKKK','....KWWK....','....KWWK....','...KWWWWK...','...KKKKKK...'],
+ ['............','............','...KKKKKK...','.KKRRWRRRRKK','KRRRRRRWWRRK','KRWWRRRWWRRK','KKKKKKKKKKKK','...KWWWWK...','..KWWWWWWK..','..KKKKKKKK..']];
+const pal={K:'#0b0d16',R:'#ff5a36',W:'#f1efe8'},cv=$('#cv'),ink='#0b0d16',paper='#f1efe8';
+FILM={w:1920,h:1080,fps:30,duration:9,bpm:120,ready:Promise.all(Object.values(M).map(m=>m.ready)),mute:[[.75,1],[4.75,5]],cues:[
+ {t:.05,type:'drone',dur:1,gain:.9},{t:.45,type:'shimmer',gain:.6,pan:[-.7,.7]},{t:1,type:'virada'},{t:2,type:'boing',gain:.9},{t:2,type:'punch',gain:.7},{t:2.5,type:'chime',gain:.7,pitch:5},{t:2.5,type:'punch',gain:.7},
+ {t:3,type:'slam',gain:.8},{t:3.75,type:'glitch'},{t:4,type:'swish',pan:-.5},{t:4.25,type:'swish',pan:.5,pitch:3},{t:4.5,type:'glitch',pitch:4},{t:5,type:'trailer',gain:.8},
+ {t:5.6,type:'whoosh',dur:.9},...[6,6.25,6.5,6.75].map((t,i)=>({t,type:'pop',pitch:i%2*5-7})),{t:7,type:'zoom',gain:.7},{t:7.5,type:'logo',gain:.75}],
+seek(t){wipe(cv);const bg=t<1?ink:t<2?paper:t<2.5?'#ff5a36':t<3?'#22b8dc':t<5.45?'#07080c':paper;$('#bg').style.background=bg;
+ const wd=$('#w1').firstChild;show($('#w1'),t,0,2);if(t<1)sweep(wd,P(t,0,1.05,E.lin),{dark:ink,w:26});else{wd.style.backgroundImage='none';wd.style.color=ink}
+ put($('#w1'),{x:lerp(50,-50,t/2),s:t<1?1:lerp(1.06,1,P(t,1,.4))});
+ const pop=T=>lerp(1.13,1,P(t,T,.3));
+ if(t<2)image(cv,M.fosco.at(t),{s:1.35*(t>=1?pop(1):lerp(1,1.04,t)),y:10});
+ else if(t<2.5)image(cv,M.borracha.at(t),{s:1.5*pop(2)});
+ else if(t<3)image(cv,M.vidro.at(t),{s:1.5*pop(2.5)});
+ else if(t<5.45){const im=M.cromo.at(t),z=P(t,5.12,.33,E.inExpo),sh=shake(t,5,{amp:26});
+  if(t>=5&&t<5.12)popart(cv,im,{s:1.6,...sh});
+  else{const st=Math.floor((t-3.75)*8),k=t<3.75?0:t<4.75?.35+.65*Math.abs(Math.sin((t-3.75)*Math.PI*2)):1-P(t,4.75,.2);slices(cv,im,k,{step:Math.max(0,st),s:1.5*pop(3)*(1+z*7),x:sh.x,y:sh.y+z*300})}
+  if(t>5.3)tunnel(cv,lerp(-9,0,P(t,5.3,.15,E.lin)),{core:paper,r0:60})}
+ else if(t<6)tunnel(cv,P(t,5.45,.55,E.inCubic)*7.2,{core:paper,r0:60});
+ else if(t<7.3){const f=((t-6)*4)%1,q=P(t,7,.28,E.inExpo);pixelart(cv,PX[f<.35?1:0],pal,{size:Math.round(44*(1-q)),y:-Math.sin(Math.PI*clamp((f-.35)/.65))*90*(1-q)})}
+ if(show($('#fim'),t,7.2,99)){text($('#f1'),t,{at:7.2,stagger:.018});put($('#fim'),{y:-56})}if(show($('#fim2'),t,7.5,99)){$('#f2').style.color='#ff5a36';text($('#f2'),t,{at:7.5,stagger:.02});put($('#fim2'),{y:56})}
+}};FILM.ready.then(()=>FILM.seek(0))</script></body></html>

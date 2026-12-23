@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+/* ValleyMotion: MODELO DO ESTILO DA CASA. 25,4 s, 1080x1920. Para rodar: npm i @fontsource-variable/inter @fontsource/reenie-beanie
+   dados.js: sai de  voz.py palavras voz.wav palavras.json --modelo PASTA   (traz W = palavras com tempo e VOZ = energia a 60 qps)
+   fotos/*.jpg 1080x1920 (references/fotos-reais.md) · logos/: logos.py pinterest whatsapp notion spotify github google-maps --sai logos
+   3D opcional: blender3d.py cena-microfone.py r/mic --dur 2.4 --fps 30 --size 675x900 --samples 10 ; r/m1, r/m2, r/m3 com --var m1 --ini 1.6 --dur .27 --fps 15 --size 576x1024
+   Depois: render.py film.html base.mp4 --no-base ; trilha.py trilha.wav --dur 25.4 --cresce 17.95-20.75 --silencio 1.45-1.66,16.8-17.15,23.6-25.4 ; voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav */
+@font-face{font-family:Inter;src:url(node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:'Reenie Beanie';src:url(node_modules/@fontsource/reenie-beanie/files/reenie-beanie-latin-400-normal.woff2)}
+:root{--ac:#ff5a2b}body{font-family:Inter;color:#111}
+#mundo{position:absolute;left:0;top:0;width:1080px;height:4200px}#mundo svg{position:absolute;inset:0;overflow:visible}
+.app{position:absolute;width:190px;height:190px;border-radius:46px;background:#fff;box-shadow:0 14px 40px #0003;display:flex;align-items:center;justify-content:center}.app img{width:104px;height:104px;object-fit:contain}
+.gr{font-size:132px;font-weight:600;letter-spacing:-.05em;color:#fff}
+</style><body>
+<div class="sc" style="background:#060607"></div><canvas class="fx" id="cv" width="1080" height="1920"></canvas>
+<div class="sc papel" id="pp"><div id="mundo"><svg id="sv" width="1080" height="4200"></svg></div></div>
+<canvas class="fx" id="d3" width="1080" height="1920"></canvas>
+<div id="lg"></div>
+<script src="dados.js"></script><script src="motion.js"></script><script>
+const cv=$('#cv'),c=cv.getContext('2d'),d3=$('#d3'),sv=$('#sv'),AC='#ff5a2b';
+const F=load(Object.fromEntries(['mic','torre','chuva','rastro','noite','show','palco','editor','mesa'].map(k=>[k,`fotos/${k}.jpg`])));
+const plano=z=>(g,t)=>{g.translate(320,320);g.scale(z,z);const b=g.createLinearGradient(-90,0,90,0);b.addColorStop(0,'#050506');b.addColorStop(.6,'#1b1d22');b.addColorStop(.8,'#5a3020');b.addColorStop(1,'#08080a');g.fillStyle=b;g.beginPath();g.moveTo(-84,-40);g.quadraticCurveTo(-52,120,-46,290);g.lineTo(46,290);g.quadraticCurveTo(52,120,84,-40);g.fill();g.strokeStyle='#e8501f';g.lineWidth=4;g.beginPath();g.moveTo(-52,130);g.quadraticCurveTo(0,142,52,130);g.stroke();
+ g.strokeStyle='#aab0bb';g.lineWidth=2;for(let i=-5;i<6;i++){const u=Math.cos((i/6+t*.3%.166)*1.57);g.beginPath();g.ellipse(0,-130,Math.abs(100*Math.sin(i*.26+(t*.4)%.26)),100,0,0,7);g.stroke();g.beginPath();g.ellipse(0,-130+i*18,Math.sqrt(Math.max(0,1e4-(i*18)**2)),14,0,0,3.14);g.stroke()}g.setTransform(1,0,0,1,0,0)}; // reserva 2D: usada sem Blender
+const M=frames('r/mic',{fallback:plano(1)}),m1=frames('r/m1',{fallback:plano(1)}),m2=frames('r/m2',{fallback:plano(1)}),m3=frames('r/m3',{fallback:plano(1)});
+const G=grupos(W);
+// mesa de papel: telefone, apps e o microfone de um traço só
+const fone=[traco(sv,'M390 440Q388 384 444 382L640 380Q694 380 694 434L698 1050Q698 1108 642 1108L446 1112Q392 1112 391 1054Z',{w:8}),traco(sv,'M500 420Q540 416 584 420',{w:8})];
+const apps=['pinterest','whatsapp','notion','spotify','github','google-maps'].map((n,i)=>{const e=document.createElement('div');e.className='app';e.innerHTML=`<img src="logos/${n}.svg">`;$('#mundo').append(e);return[e,[[120,330],[110,690],[190,1040],[770,340],[790,700],[700,1040]][i]]});
+const MY=2500; // microfone desenhado no mesmo lugar do 3D já montado
+const mic=[traco(sv,rab.circulo(540,MY-250,196,206,3),{w:9}),traco(sv,`M366 ${MY-96}Q540 ${MY-22} 716 ${MY-100}M388 ${MY-66}Q440 ${MY+120} 458 ${MY+400}Q540 ${MY+436} 622 ${MY+398}Q644 ${MY+110} 692 ${MY-68}`,{w:9}),traco(sv,`M380 ${MY-330}Q540 ${MY-270} 700 ${MY-334}M350 ${MY-230}Q540 ${MY-170} 732 ${MY-234}M452 ${MY-420}Q400 ${MY-250} 470 ${MY-70}M628 ${MY-420}Q680 ${MY-250} 610 ${MY-70}`,{w:5}),traco(sv,rab.linha(430,MY+572,655,MY+566,4),{w:12,c:AC})];
+const bg=(k,t,o={},l='noite')=>{const m=mao(t,o.m||1);photo(cv,F[k],{x:(o.x??.5)+m.x,y:(o.y??.5)+m.y,fx:o.fx??.5,fy:o.fy??.5,w:1.05,push:(o.p||0)});look(cv,t,l,o.l)};
+const preto=()=>{c.fillStyle='#060607';c.fillRect(0,0,1080,1920)};
+// linha da voz: energia real da locução
+const onda=(t,{y=960,a=1,amp=210,w=1,cor='#fff'}={})=>{c.save();c.globalAlpha=a;c.strokeStyle=cor;c.lineWidth=5;c.lineCap='round';const n=61;for(let i=0;i<n;i++){const u=(i-30)/30;if(Math.abs(u)>w)continue;const v=VOZ[Math.round((t-Math.abs(u)*.5)*60)]||0,h=4+v*amp*(1-Math.abs(u)**1.6*.85)*(.55+.45*rnd(i));c.beginPath();c.moveTo(540+u*400,y-h);c.lineTo(540+u*400,y+h);c.stroke()}c.restore()};
+const CORTES=[[3.28,'mesa',{fx:.7,fy:.62,l:{bright:1.1}}],[3.44,'editor',{fx:.42,fy:.55,l:{bright:1.8,contrast:1}}],[3.76,'palco',{}],[4.16,'rastro',{}],[4.56,'chuva',{fy:.6}]];
+const SW=18,PAS=.25,MONT=['m1','palco','rastro','m2','show','torre','m3','chuva','noite','editor','mic'];
+FILM={w:1080,h:1920,fps:30,duration:25.4,bpm:80,ready:Promise.all([F.ready,M.ready,m1.ready,m2.ready,m3.ready,document.fonts.load('60px "Reenie Beanie"'),document.fonts.load('500 60px Inter')]),cues:[
+ {t:.05,type:'sopro',gain:.8},{t:1.68,type:'queda',gain:.9},...CORTES.map((x,i)=>({t:x[0],type:'clique',pitch:i-2,gain:.8})),{t:4.88,type:'punch',gain:.6},
+ {t:5.52,type:'filme',dur:1.1,gain:1.1},{t:6.56,type:'punch',gain:.5},{t:7.08,type:'whoosh',dur:.4,gain:.8},{t:7.84,type:'sopro'},
+ {t:8.42,type:'paper',gain:1},{t:8.6,type:'risco',dur:.9,gain:.9},...apps.map((a,i)=>({t:10.08+i*.09,type:'pop',pitch:i*2-3,gain:.8,pan:i<3?-.4:.4})),
+ {t:11.55,type:'swish',gain:.9},{t:12.24,type:'risco',dur:.85,gain:1.1},{t:12.95,type:'risco',dur:.35,gain:1.3,pitch:3},
+ {t:13.72,type:'queda',gain:1},{t:14.75,type:'shutter',gain:.7,pitch:-5},{t:14.95,type:'tick',gain:1},
+ {t:16.74,type:'powerdown',gain:.5,dur:.5},{t:SW,type:'swell',dur:.95},{t:SW,type:'subdrop',gain:1.1},...MONT.map((k,i)=>({t:SW+i*PAS,type:'clique',gain:.55,pitch:i%3-1})),
+ {t:20.85,type:'reverse',dur:.4,gain:.6},{t:20.89,type:'punch',gain:.6},{t:23.3,type:'tick',gain:.8}],
+seek(t){wipe(cv);wipe(d3);let modo='filme',y=960,esc=[[SW,20.85]];
+ const P0=t>=8.4&&t<13.68;$('#pp').style.display=P0?'':'none';
+ if(t<1.66)bg('mic',t,{p:.02+t*.05,fx:.56,fy:.46},'industria');
+ else if(t<3.28){preto();const k=P(t,1.66,.3);onda(t,{w:k,a:1,y:820,cor:t<2.1?AC:'#fff'});y=1180}
+ else if(t<4.88){const q=[...CORTES].reverse().find(x=>t>=x[0]);bg(q[1],t,{...q[2],p:.04+(t-q[0])*.12})}
+ else if(t<5.5){preto();onda(t,{y:820,cor:'#fff'});y=1180}
+ else if(t<6.56){mural(cv,[F.torre,F.editor,F.noite,F.mesa,F.chuva,F.palco,F.rastro,F.show],t-5.5+2,{v:900});look(cv,t,'noite',{bright:.66});if(t>6.4)smear(cv,P(t,6.4,.16,E.lin)*.5,'y')}
+ else if(t<7.08){preto()}
+ else if(t<8.4){const a=t<7.76?'torre':'noite',T=t<7.76?7.08:7.76;bg(a,t,{fy:a==='torre'?.56:.42,p:.03+(t-T)*.07,l:{bright:.86,sat:.85}});const s1=swap(t,7.76,.2);if(t<7.3)smear(cv,1-P(t,7.04,.26),'y');else smear(cv,s1.k,'x')}
+ else if(P0){modo='papel';y=1440;fone.forEach((p,i)=>draw(p,P(t,8.5+i*.65,.8,E.inOut)));
+  apps.forEach(([e,[x,yy]],i)=>{const k=P(t,10.05+i*.09,.42,E.outBack),q=arc([445,700],[x,yy],k,60);put(e,{x:q.x,y:q.y+Math.sin(t*2+i)*5,s:.2+.8*k,o:clamp(k*3),r:(i%2?1:-1)*(5-3*k)})});
+  draw(mic[0],P(t,12.1,.4,E.inOut));draw(mic[1],P(t,12.35,.5,E.inOut));draw(mic[2],P(t,12.6,.45,E.inOut));draw(mic[3],P(t,12.92,.3,E.inOut));
+  camera($('#mundo'),t,[{t:0,x:540,y:800,s:1.12},{t:8.4,d:1.7,x:540,y:890,s:1,ease:E.outCubic},{t:11.5,d:.62,x:540,y:MY+20,s:1}]);}
+ else if(t<16.72){preto();const u=t-13.68,im=M.at(u),z=1.62+u*.03;image(d3,im,{s:z,y:-30});
+  const x=d3.getContext('2d'),g=x.createLinearGradient(0,1380,0,1640);g.addColorStop(0,'#0000');g.addColorStop(1,'#000');x.globalCompositeOperation='destination-out';x.fillStyle=g;x.fillRect(0,1380,1080,540);x.globalCompositeOperation='source-over';y=1620}
+ else if(t<SW-.02){preto();const k=P(t,17.15,.85,E.inCubic),h=1-P(t,16.72,.12);c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();for(let i=0;i<=220;i++){const u=i/220,x=lerp(140,940,u),a=Math.sin(Math.PI*u)**1.5*k*230;const yy=820+a*Math.sin(u*34+t*22)*(.55+.45*Math.sin(u*13-t*9))+h*30*(VOZ[Math.round(t*60)-i]||0);i?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke();y=1180}
+ else if(t<SW+PAS*11){const i=clamp(Math.floor((t-SW)/PAS+1e-6),0,10),u=(t-SW)-i*PAS,k=MONT[i];if(k[0]==='m'&&k.length===2){preto();image(cv,{m1,m2,m3}[k].at(1.6+u),{s:1.9+u*.5});look(cv,t,'produto',{vig:.45})}else bg(k,t,{p:.06+u*.35,m:3,fy:k==='mic'?.45:.5,l:{bright:{chuva:1,editor:1.5}[k]||.86,sat:i%2?.55:.85}},'noite');if(i===10&&u>.1)smear(cv,P(t,SW+PAS*10+.1,.14,E.lin),'y')}
+ else{preto();const k=P(t,20.75,.35,E.outBack),q=1-P(t,23.3,.5,E.inOut)*.55,o=1-P(t,24.5,.35),b=1+.25*(VOZ[Math.round(t*60)]||0);c.globalAlpha=o;c.fillStyle=AC;c.beginPath();c.arc(540,800,Math.max(0,34*k*q*b),0,7);c.fill();c.globalAlpha=1;y=960}
+ legenda($('#lg'),t,G,{modo,y,esconde:esc});if(t>20.8)$('#lg').style.fontSize='88px';else $('#lg').style.fontSize=''}};
+FILM.ready.then(()=>FILM.seek(0))</script></body></html>

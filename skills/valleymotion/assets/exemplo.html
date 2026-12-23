@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+@font-face{font-family:Archivo;src:url(node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+:root{--ink:#0c0e14;--paper:#eef0ec;--ac:#2f4bff}body{font-family:Archivo;font-weight:500;letter-spacing:-.035em;color:var(--paper)}
+.big{font-size:104px}.wide{font-stretch:125%;font-weight:600}
+.tab{width:250px;height:160px;left:835px;top:460px;background:#1a1e2b;padding:22px}.tab u{display:block;height:12px;border-radius:6px;background:#39415a;margin-bottom:14px}
+.tile{position:absolute;width:200px;height:240px;left:860px;top:420px;display:flex;align-items:center;justify-content:center;font-size:270px;line-height:1}
+.pill{position:absolute;left:510px;top:470px;width:900px;height:140px;border-radius:70px;background:#fff;color:var(--ink);box-shadow:0 20px 70px #2f4bff30;overflow:hidden;font-size:62px;display:flex;align-items:center;padding:0 56px}
+.dot{position:absolute;left:930px;top:510px;width:60px;height:60px;border-radius:50%;background:var(--paper)}
+</style><body>
+<div class="sc" id="A" style="background:var(--ink)"><div class="c big" id="a1">Tudo pede atenção.</div></div>
+<canvas class="fx" id="px" width="1920" height="1080"></canvas>
+<div class="sc" id="B" style="background:var(--ac)"><div id="row" class="sc"></div></div>
+<div class="sc" id="tabs"></div>
+<div class="sc" id="C" style="background:var(--paper);color:var(--ink)"><div class="sc" id="cam"><div class="sc" id="glow" style="background:radial-gradient(circle at 50% 60%,#2f4bff66,transparent 45%)"></div><div class="pill" id="pill"><span id="ty">Só escrever</span></div></div>
+<div class="c big" id="c2"><span>Uma coisa&nbsp;</span><span id="sw" style="position:relative;display:inline-block;width:430px;text-align:left;color:var(--ac)">&nbsp;</span></div></div>
+<div class="sc" id="D" style="background:var(--ink)"><div class="c wide" id="lg" style="font-size:210px;padding-bottom:60px">bruma</div><div class="c" id="tg" style="font-size:44px;padding-top:240px;opacity:.99">Uma coisa por vez.</div></div>
+<div class="dot" id="dot"></div>
+<script src="motion.js"></script><script>
+const names=['E-mail','Chat','Agenda','Notas','Notícias','Planilha','Reunião','Música'];
+const pos=[[-640,-300],[600,-320],[-700,240],[640,260],[-250,-380],[220,360],[-280,350],[270,-390]];
+names.forEach((n,i)=>$('#tabs').insertAdjacentHTML('beforeend',`<div class="sel tab" data-l="${n}"><b></b><b></b><b></b><b></b><u style="width:${50+rnd(i)*50}%"></u><u></u><u style="width:${30+rnd(i+9)*50}%"></u></div>`));
+[...'FOCO'].forEach(c=>$('#row').insertAdjacentHTML('beforeend',`<div class="tile wide"><span>${c}</span></div>`));
+['por hora.','por dia.','por vez.'].forEach(w=>$('#sw').insertAdjacentHTML('beforeend',`<span style="position:absolute;left:0;top:0;white-space:nowrap">${w}</span>`));
+const tabs=[...document.querySelectorAll('.tab')],tiles=[...document.querySelectorAll('.tile')],sw=[...document.querySelectorAll('#sw span')];
+const at=i=>.5+i*.125;
+FILM={w:1920,h:1080,fps:30,duration:9,bpm:120,cues:[
+ ...[0,.12,.24].map(t=>({t,type:'key'})),...names.map((_,i)=>({t:at(i),type:'pop',gain:.5+i*.07,pan:pos[i][0]/900})),
+ {t:1.9,type:'glitch'},{t:2.25,type:'whoosh'},{t:2.5,type:'hit'},...[0,1,2,3].map(i=>({t:3+i*.125,type:'tick',gain:1.4})),{t:4,type:'riser',gain:.7},{t:4,type:'hit'},
+ ...[...Array(11)].map((_,i)=>({t:4.4+i/14,type:'key'})),{t:5.5,type:'whoosh'},{t:6,type:'tick'},{t:6.25,type:'tick'},{t:6.5,type:'pop'},{t:7,type:'hit'},{t:7.05,type:'shimmer'}],
+seek(t){
+ if(show($('#A'),t,0,2.12)){text($('#a1'),t,{at:0,stagger:.03,out:1.75});}
+ show($('#px'),t,1.7,2.12)&&pixels($('#px'),P(t,1.75,.35,E.lin),{color:'#2f4bff',size:60});
+ show($('#tabs'),t,.5,2.55)&&tabs.forEach((e,i)=>{e.style.display=t<at(i)?'none':'';moveBlur(e,T=>{const k=P(T,at(i),.3,E.outBack),q=P(T,2.0+i*.02,.4,E.inExpo);return{x:lerp(pos[i][0]*lerp(.85,1,k)+T*8*(i%2?1:-1),0,q),y:lerp(pos[i][1],0,q),s:lerp(lerp(.6,1,k),.12,q),r:q*(i%2?90:-90)}},t)});
+ // relé: blocos viram letras
+ if(show($('#B'),t,2.1,4.15)){const z=P(t,3.7,.42,E.inExpo);$('#row').style.transformOrigin='1338px 540px';put($('#row'),{s:1+z*13,x:-378*Math.min(1,z*1.6)});
+  tiles.forEach((e,i)=>{const o=P(t,2.62,.35),L=t>=3+i*.125,w=Math.sin((t-3)*7-i*.8)*22*Math.exp(-Math.max(0,t-3.2)*3)*(t>3?1:0);e.style.display=t<2.62?'none':'';
+   put(e,{x:(i-1.5)*lerp(0,252,o),y:w,sy:lerp(.3,1,o),sx:lerp(.3,1,o)});e.style.background=L?'none':'#eef0ec';e.firstChild.style.opacity=L?1:0;const k=P(t,3+i*.125,.2,E.outBack);e.firstChild.style.transform=`scaleY(${lerp(.5,1,k)})`})}
+ // o ponto é o personagem: une todas as cenas
+ const d=$('#dot');d.style.display=(t>=2.42&&t<2.68)||(t>=3.72&&t<4.1)||t>=7?'':'none';d.style.background='var(--paper)';
+ if(t<3){const k=P(t,2.42,.22,E.outBack);put(d,{sx:lerp(.3,2,k),sy:lerp(.3,1.7,k)})}
+ else if(t<5){put(d,{x:378-378*Math.min(1,P(t,3.7,.42,E.inExpo)*1.6),s:P(t,3.72,.36,E.inExpo)*42})}
+ else{const k=clamp((t-7)/.5),b=t<7.5?Math.abs(Math.cos(k*Math.PI*1.5))*(1-k):0;d.style.background='#2f4bff';const sq=Math.exp(-Math.max(0,t-7.17)*14)*(t>7.17?1:0);put(d,{x:425,y:42-b*420,s:.8,sx:1+sq*.35,sy:1-sq*.35})}
+ if(show($('#C'),t,4.08,7)){const w=P(t,5.25,.5,E.inOut);moveBlur($('#cam'),T=>({x:-1920*P(T,5.25,.5,E.inOut)}),t,.3);
+  const k=P(t,4.08,.4,E.outBack);$('#pill').style.clipPath=`inset(0 ${lerp(380,0,clamp(k))}px round 70px)`;type($('#ty'),t,{at:4.4,cps:14});put($('#glow'),{s:lerp(.4,1.1,P(t,4.1,1.2)),o:.9});
+  $('#c2').style.display=t<5.3?'none':'';moveBlur($('#c2'),T=>({x:1920*(1-P(T,5.25,.5,E.inOut))}),t,.3);
+  const S=[5.3,6,6.25];sw.forEach((e,i)=>{const a=i?P(t,S[i],.18):1,b=i<2?P(t,S[i+1],.18):0;put(e,{y:(1-a)*70-b*70,o:a*(1-b),blur:(1-a+b)*10})})}
+ if(show($('#D'),t,7,99)){text($('#lg'),t,{at:7,stagger:.045,y:40,blur:18});text($('#tg'),t,{at:7.6,by:'word',stagger:.09})}
+}};FILM.seek(0)</script></body></html>
