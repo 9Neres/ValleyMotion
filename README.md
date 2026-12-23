@@ -113,6 +113,7 @@ O padrão visual está em [estilo-da-casa.md](./skills/valleymotion/references/e
 ValleyMotion
 ├── README.md
 ├── AGENTS.md                  comandos e regras para a IA que abrir o projeto
+├── CONTRIBUTING.md            como enviar melhorias
 ├── LICENSE e NOTICE           licença Apache 2.0 e créditos
 ├── assets                     banner do README
 └── skills/valleymotion
@@ -132,6 +133,10 @@ ValleyMotion
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Tempo de cada palavra, para a legenda |
 | [Fontsource](https://fontsource.org/) | Fontes dos exemplos |
 | [Iconify](https://iconify.design/) e [Simple Icons](https://simpleicons.org/) | Logos em SVG |
+
+## Como contribuir
+
+Issues e pull requests são bem-vindos. O passo a passo está em [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Licença
 
