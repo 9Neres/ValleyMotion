@@ -15,7 +15,8 @@ async def boot(b):
     F=await p.evaluate('({w:FILM.w,h:FILM.h,fps:FILM.fps||30,duration:FILM.duration,bpm:FILM.bpm||120,cues:FILM.cues||[],mute:FILM.mute||[]})')
     await p.set_viewport_size({'width':F['w'],'height':F['h']});return p,F,errs
 async def shot(p,t,f):
-    await p.evaluate('t=>FILM.seek(t)',t);await p.screenshot(path=str(f),type='jpeg',quality=93)
+    await p.evaluate('async t=>{await FILM.seek(t);while(window.esperaClipes&&await esperaClipes())await FILM.seek(t)}',t)  # repete quando falta quadro de vídeo
+    await p.screenshot(path=str(f),type='jpeg',quality=93)
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch(args=['--allow-file-access-from-files']);p,F,errs=await boot(b)

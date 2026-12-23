@@ -86,6 +86,12 @@ function frames(dir,{fallback=null,loop=false}={}){const o={im:[],fps:15,ini:0,i
   o.fps=j.fps;o.ini=j.ini||0;o.is3d=true;o.im=await Promise.all([...Array(j.n)].map(async(_,i)=>{const m=new Image();m.src=`${dir}/${String(i).padStart(4,'0')}.png`;await m.decode();return m}))})();
  o.at=t=>{if(o.is3d){let i=Math.floor((t-o.ini)*o.fps+1e-4);i=loop?((i%o.im.length)+o.im.length)%o.im.length:clamp(i,0,o.im.length-1);return o.im[i]}
   const c=o.cv||(o.cv=document.createElement('canvas'));c.width=c.height=640;fallback&&fallback(c.getContext('2d'),t);return c};return o}
+// Vídeo filmado (quadros do clipe.py): const A=clip('v/cena1'); photo(cv,A.at(t-2),{...}); look(cv,t). A.dur em segundos. at(t*.5) = câmera lenta; at(1.2) = quadro congelado.
+// Guarda poucos quadros na memória: o render chama esperaClipes() e repete o seek até o quadro certo chegar. Ponha A.ready em FILM.ready.
+const _falta=new Set();async function esperaClipes(){if(!_falta.size)return false;await Promise.all(_falta);return true}
+function clip(dir,{loop=false,max=12}={}){const o={dur:0,n:0},C=new Map(),pega=i=>{let e=C.get(i);if(e){C.delete(i);C.set(i,e);return e}e={im:new Image()};e.im.src=`${dir}/${String(i).padStart(5,'0')}.jpg`;const p=e.im.decode().then(()=>{e.ok=true;_falta.delete(p)});_falta.add(p);C.set(i,e);if(C.size>max)C.delete(C.keys().next().value);return e};
+ o.ready=(async()=>{const j=await(await fetch(dir+'/info.json')).json();Object.assign(o,j);o.vazio=document.createElement('canvas');const e=pega(0);await e.im.decode();o.vazio.width=e.im.width;o.vazio.height=e.im.height})();
+ o.at=t=>{let i=Math.floor(t*o.fps+1e-4);i=loop?((i%o.n)+o.n)%o.n:clamp(i,0,o.n-1);const e=pega(i);return e.ok?e.im:o.vazio};return o}
 const _box=(cv,im,{x=0,y=0,s=1}={})=>{const w=im.width*s,h=im.height*s;return[cv.width/2+x-w/2,cv.height/2+y-h/2,w,h]};
 const wipe=cv=>cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
 function image(cv,im,o={}){const c=cv.getContext('2d'),[x,y,w,h]=_box(cv,im,o);c.save();c.globalAlpha=o.o??1;if(o.dark)c.filter='brightness(0)';c.drawImage(im,x,y,w,h);c.restore()} // dark: silhueta
