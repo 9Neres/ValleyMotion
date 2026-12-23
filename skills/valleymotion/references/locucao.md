@@ -4,7 +4,7 @@ Leia só quando houver áudio gravado ou alguém falando no vídeo. A voz define
 
 ## Ordem
 1. **Cortar:** `python3 <skill>/scripts/voz.py cortar gravacao.m4a voz.wav --vel 1.1`. Tira respiros, pausas e estalos com emendas suaves. 1.1x soa natural; acima de 1.15x, pergunte.
-2. **Medir palavras:** `voz.py palavras voz.wav palavras.json --modelo PASTA`. Requer `pip install sherpa-onnx` e um modelo. Testado em português: `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8`, nas releases `asr-models` do GitHub k2-fsa/sherpa-onnx (cerca de 490 MB). Sem rede para isso, peça ao usuário a legenda com tempos exportada do CapCut.
+2. **Medir palavras:** `voz.py palavras voz.wav palavras.json --modelo PASTA`. Requer `sherpa-onnx` e um modelo, instalados pelo usuário: não baixe nem execute modelo por conta própria. Testado em português: `sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8`, nas releases `asr-models` do GitHub k2-fsa/sherpa-onnx (cerca de 490 MB). Sem rede para isso, peça ao usuário a legenda com tempos exportada do CapCut.
 3. **Conferir o corte:** a transcrição da voz cortada precisa trazer todas as palavras da original. Sumiu sílaba no fim de frase? Use `--limiar -46`.
 4. **Roteiro em batidas** com os tempos da voz já cortada. Nunca com os da gravação original.
 5. **Render** com `--no-base` (só efeitos), trilha com `trilha.py`, depois `voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav`.

@@ -4,10 +4,10 @@ Achou um erro ou tem uma ideia? Abra uma [issue](https://github.com/9Neres/Valle
 
 ## Enviando uma mudança
 
-1. Faça um fork e crie um branch.
+1. Faça um fork e crie um branch a partir da `homolog`.
 2. Leia as regras em [AGENTS.md](./AGENTS.md#ao-alterar-o-projeto).
 3. Se mexeu no motor ou nos scripts, renderize um dos exemplos e olhe os quadros.
-4. Abra um pull request contando o que mudou e por quê. Se a mudança é visual, coloque uma imagem ou um vídeo.
+4. Abra um pull request para a `homolog` contando o que mudou e por quê. Se a mudança é visual, coloque uma imagem ou um vídeo.
 
 ## Commits
 
