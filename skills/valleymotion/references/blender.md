@@ -8,7 +8,7 @@
 
 **Onde a skill roda importa.** Num agente que roda na nuvem, o comando procura naquele ambiente, não no computador do usuário: o Blender dele não aparece. Se ele disser que tem Blender e a checagem der 3:
 - com um agente no computador dele, a skill acha e usa sozinha;
-- na nuvem, entregue o filme em 2D com `fallback` e ofereça `cena.py` + `blender3d.py` e o comando pronto. Ele roda, manda a pasta de PNGs em zip, e o mesmo film.html passa a usar o 3D sem mudar código.
+- na nuvem, entregue o filme em 2D com `fallback` (ou em three.js, por `mundos-3d.md`) e ofereça `cena.py` + `blender3d.py` e o comando pronto. Ele roda, manda a pasta de PNGs em zip, e o mesmo film.html passa a usar o 3D sem mudar código.
 
 Instalado em lugar incomum: `BLENDER=/caminho/do/blender`.
 
@@ -43,5 +43,5 @@ Sempre escreva `fallback`: o filme roda em qualquer máquina.
 - Fundo transparente: cor de fundo e letras ficam no HTML, e você muda sem renderizar de novo.
 
 ## Tempo de render
-Quadros × segundos por quadro; o script mostra a estimativa depois do 1º e do 3º. Referência medida: 640 px e 16 amostras, 2,5-4 s por quadro em CPU de 2 núcleos. Para reduzir, nesta ordem: 15 fps (cada pose por 2 quadros, ar de stop motion), só o trecho usado (`--ini`, `--dur`), `--gpu`, menos amostras. Acima de 10 minutos, avise o usuário antes.
+Quadros × segundos por quadro; o script mostra a estimativa depois do 1º e do 3º. Referência medida: 640 px e 16 amostras, 2,5-4 s por quadro em CPU de 2 núcleos. Para reduzir, nesta ordem: `--gpu`, 15 fps (cada pose por 2 quadros, ar de stop motion), só o trecho usado (`--ini`, `--dur`), menos amostras. `--continua` retoma um render interrompido. Acima de 10 minutos, avise o usuário antes.
 Licença: modelos baixados precisam permitir o uso; não recrie brinquedos, personagens ou produtos de marca.
