@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+@font-face{font-family:Archivo;src:url(node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+body{font:700 92px Archivo;letter-spacing:-.03em;word-spacing:.08em;color:#101114}svg{position:absolute;inset:0;width:100%;height:100%}#t{position:absolute;left:0;right:0;top:270px;text-align:center}
+</style><body><div class="sc" style="background:#f7f5f0"></div><svg id="a" viewBox="0 0 1080 1920"></svg><svg id="b" viewBox="0 0 1080 1920"></svg><svg id="p" viewBox="0 0 1080 1920"><circle r="28" fill="#d8402a"/></svg><div id="t"></div>
+<script src="motion.js"></script><script>
+// 6 s, 120 BPM. Primeiro, peças feitas com esboco(); depois, um arquivo do Excalidraw aberto com quadro().
+// Troque DESENHO pelo conteúdo do seu .excalidraw (ou use fetch no FILM.ready). O ponto vermelho liga as duas partes.
+const DESENHO={type:'excalidraw',elements:[
+ {type:'ellipse',x:0,y:0,width:260,height:150,strokeColor:'#101114',backgroundColor:'#ffc9b8',strokeWidth:2},{type:'text',x:68,y:52,width:110,height:45,text:'ideia',fontSize:42,strokeColor:'#101114'},
+ {type:'arrow',x:130,y:165,width:0,height:90,points:[[0,0],[0,90]],strokeColor:'#101114',strokeWidth:2},
+ {type:'diamond',x:0,y:270,width:260,height:190,strokeColor:'#101114',backgroundColor:'transparent',strokeWidth:2},{type:'text',x:47,y:342,width:130,height:45,text:'corte?',fontSize:42,strokeColor:'#101114'},
+ {type:'arrow',x:130,y:475,width:0,height:90,points:[[0,0],[0,90]],strokeColor:'#101114',strokeWidth:2},
+ {type:'rectangle',x:0,y:580,width:260,height:130,strokeColor:'#d8402a',backgroundColor:'#ffc9b8',strokeWidth:2},{type:'text',x:59,y:622,width:130,height:45,text:'vídeo',fontSize:42,strokeColor:'#101114'}]};
+const cx=[560,860,1160].map((y,i)=>esboco($('#a'),{tipo:'ret',x:300,y,w:480,h:190,esp:7,fundo:'#f3cfc6',vao:22,s:i*9+1})),se=[750,1050].map((y,i)=>esboco($('#a'),{tipo:'seta',pts:[[540,y+12],[540,y+98]],esp:7,s:30+i})),q=quadro($('#b'),DESENHO,{x:310,y:520,w:460,fonte:'Archivo'}),pt=$('#p circle');
+FILM={w:1080,h:1920,fps:30,duration:6,bpm:120,borrao:[[2,2.45]],ready:document.fonts.load('700 92px Archivo'),
+ cues:[...[0,.5,1].map(t=>({t,type:'risco',gain:.6})),{t:2,type:'whoosh'},...[2.6,3.1,3.6,4.1].map(t=>({t,type:'risco',gain:.5})),{t:4.6,type:'chime'}],
+ seek(t){const s=P(t,2,.4,E.inCubic);$('#a').style.transform=`translateX(${-s*1300}px)`;cx.forEach((c,i)=>c.em(t+(i?0:.4),{at:i*.5,dur:.4,ferve:true}));se.forEach((c,i)=>c.em(t,{at:.35+i*.5,dur:.25,ferve:true}));
+  $('#b').style.display=t<2.3?'none':'';q.em(t,{at:2.4,dur:2.1});
+  const i=Math.min(2,Math.floor(t*2)),k=P(t,2,.5,E.inOut),f=P(t,2.5,1.9,E.lin);pt.setAttribute('cx',lerp(540,250,k));pt.setAttribute('cy',lerp(520+i*300,600,k)+f*1080);
+  $('#t').textContent=t<2?'peça por peça':t<2.4?'':'ou do seu Excalidraw'}};
+FILM.ready.then(()=>FILM.seek(0));
+</script></body></html>
