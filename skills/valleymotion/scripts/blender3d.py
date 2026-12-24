@@ -4,7 +4,8 @@
   python3 blender3d.py cena.py saida/ [opções]     acha o Blender instalado e renderiza por ele
 Nunca instala nada: sem Blender, sai com código 3 e o filme deve seguir em 2D.
 Opções: --ini 2 --dur .5 (trecho) | --still 0.5,1.2 | --fps 30 | --size 900 ou 1200x900 | --samples 24 | --var nome (variação) | --blend arq.blend | --gpu
-cena.py define DURATION, build(k, var) e seek(t, k, var). Mesma regra do filme: seek(t) depende só de t."""
+--jpg grava a cena inteira, com fundo, para ler com clip(). Se parar no meio, rode de novo com --continua: só faz os quadros que faltam.
+cena.py define DURATION, build(k, var) e seek(t, k, var), que pode devolver marcas {nome: [x, y, largura, altura]} na tela. Mesma regra do filme: seek(t) depende só de t."""
 
 import sys, os, math, json, argparse, importlib.util, pathlib, time, shutil, glob, subprocess
 
@@ -317,7 +318,8 @@ if __name__ == '__main__':
         ('blend', str, None),
     ):
         a.add_argument('--' + f, type=t, default=d)
-    a.add_argument('--gpu', action='store_true')
+    for f in ('gpu', 'jpg', 'continua'):
+        a.add_argument('--' + f, action='store_true')
     A = a.parse_args(argv)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     C = bpy.context
@@ -335,11 +337,13 @@ if __name__ == '__main__':
     s.cycles.max_bounces = 6
     s.cycles.transmission_bounces = 6
     r.use_persistent_data = True
-    r.film_transparent = True
+    r.film_transparent = not A.jpg
     s.view_settings.view_transform = 'AgX'
     s.view_settings.look = 'AgX - Medium High Contrast'
-    r.image_settings.file_format = 'PNG'
-    r.image_settings.color_mode = 'RGBA'
+    r.image_settings.file_format = 'JPEG' if A.jpg else 'PNG'
+    r.image_settings.color_mode = 'RGB' if A.jpg else 'RGBA'
+    r.image_settings.quality = 94
+    casas, ext = (5, 'jpg') if A.jpg else (4, 'png')
     if A.gpu:
         p = bpy.context.preferences.addons['cycles'].preferences
         for ty in ('OPTIX', 'CUDA', 'METAL', 'HIP', 'ONEAPI'):
@@ -357,6 +361,7 @@ if __name__ == '__main__':
         else:
             print('Nenhuma GPU encontrada; usando CPU')
     sp = importlib.util.spec_from_file_location('cena', A.cena)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # a cena pode importar tijolos.py
     M = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(M)
     k = Kit()
@@ -373,16 +378,28 @@ if __name__ == '__main__':
         if A.still
         else [A.ini + i / A.fps for i in range(round((A.dur or M.DURATION - A.ini) * A.fps))]
     )
-    t0 = time.time()
+    t0, feitos, marcas = time.time(), 0, []
     for i, t in enumerate(ts):
-        M.seek(t, k, A.var)
-        r.filepath = str(o / f'{i:04d}.png')
+        marcas.append(M.seek(t, k, A.var))
+        alvo = o / f'{i:0{casas}d}.{ext}'
+        if A.continua and alvo.exists():
+            continue
+        parcial = o / f'parcial.{ext}'  # só vira quadro depois de pronto
+        r.filepath = str(parcial)
         bpy.ops.render.render(write_still=True)
-        if i in (0, 2):
-            print(f'~{(time.time()-t0)/(i+1):.1f} s por quadro, {len(ts)} quadros', flush=True)
+        parcial.replace(alvo)
+        feitos += 1
+        if feitos in (1, 3) or feitos % 20 == 0:
+            s1 = (time.time() - t0) / feitos
+            print(f'~{s1:.1f} s por quadro, {i + 1}/{len(ts)}, faltam {s1 * (len(ts) - i - 1) / 60:.0f} min', flush=True)
+    if any(marcas):
+        nome = o.name.replace('-', '_').upper()
+        (o / 'marcas.js').write_text(
+            f'const MARCAS_{nome}=' + json.dumps([{a: [round(x, 1) for x in v] for a, v in (m or {}).items()} for m in marcas], separators=(',', ':')) + ';'
+        )
     if not A.still:
-        for p in o.glob('[0-9]*.png'):
+        for p in o.glob(f'[0-9]*.{ext}'):
             if int(p.stem) >= len(ts):
                 p.unlink()  # sobras de um render anterior mais longo
-        (o / 'info.json').write_text(json.dumps({'n': len(ts), 'fps': A.fps, 'ini': A.ini}))
+        (o / 'info.json').write_text(json.dumps({'n': len(ts), 'fps': A.fps, 'ini': 0 if A.jpg else A.ini, 'dur': len(ts) / A.fps}))
     print(o, len(ts), 'quadros')

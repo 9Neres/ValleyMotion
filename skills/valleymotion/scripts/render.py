@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """render.py filme.html saida.mp4 [--stills 0.5,1.2] [--workers 2] [--music trilha] [--no-base]
 render.py filme.html novo.mp4 --som-em filme.mp4   refaz só o som sobre o vídeo já renderizado (segundos)
-A página expõe window.FILM={w,h,fps,duration,bpm,cues:[...],mute:[[de,ate]],seek(t)}. Cues: ver sound.py."""
+A página expõe window.FILM={w,h,fps,duration,bpm,cues:[...],mute:[[de,ate]],seek(t)}. Cues: ver sound.py.
+FILM.borrao=[[de,ate],...] liga o obturador nesses trechos: cada quadro vira a média de --obturador instantes (borrão real de movimento)."""
 
 import argparse, asyncio, json, os, re, subprocess, sys, tempfile, pathlib, glob
 from playwright.async_api import async_playwright
@@ -13,6 +14,7 @@ a.add_argument('--stills')
 a.add_argument('--workers', type=int, default=2)
 a.add_argument('--music', help='trilha pronta; sem isso, usa a base sintetizada')
 a.add_argument('--no-base', action='store_true', help='só SFX, sem base')
+a.add_argument('--obturador', type=int, default=8, help='instantes por quadro nos trechos de FILM.borrao; 1 desliga')
 a.add_argument('--som-em', help='mp4 já renderizado: troca só o áudio')
 A = a.parse_args()
 H = pathlib.Path(A.html).resolve()
@@ -32,13 +34,26 @@ async def boot(b):
         sys.exit('Erro na página: ' + '; '.join(errs or ['sem window.FILM']))
     await p.evaluate('Promise.resolve(FILM.ready).then(()=>0)')  # imagens e sequências 3D carregadas
     F = await p.evaluate(
-        '({w:FILM.w,h:FILM.h,fps:FILM.fps||30,duration:FILM.duration,bpm:FILM.bpm||120,cues:FILM.cues||[],mute:FILM.mute||[]})'
+        '({w:FILM.w,h:FILM.h,fps:FILM.fps||30,duration:FILM.duration,bpm:FILM.bpm||120,cues:FILM.cues||[],mute:FILM.mute||[],borrao:FILM.borrao||[]})'
     )
     await p.set_viewport_size({'width': F['w'], 'height': F['h']})
     return p, F, errs
 
 
-async def shot(p, t, f):
+async def shot(p, t, f, abre=0):
+    if abre:  # obturador de 180 graus: vários instantes dentro de meio quadro, somados
+        n = A.obturador
+        for j in range(n):
+            await shot(p, max(0, t + abre * (j / n - 0.5)), f.with_name(f'{f.stem}_{j:02d}.jpg'))
+        q = await asyncio.create_subprocess_exec(
+            *['ffmpeg', '-y', '-loglevel', 'error', '-i', str(f.with_name(f.stem + '_%02d.jpg'))],
+            *['-vf', f'tmix=frames={n},select=eq(n\\,{n - 1})', '-frames:v', '1', '-q:v', '2', str(f)],
+        )
+        if await q.wait():
+            sys.exit('Falhou ao somar os instantes do obturador')
+        for j in range(n):
+            f.with_name(f'{f.stem}_{j:02d}.jpg').unlink()
+        return
     await p.evaluate(
         'async t=>{await FILM.seek(t);while(window.esperaClipes&&await esperaClipes())await FILM.seek(t)}', t
     )  # repete quando falta quadro de vídeo
@@ -53,14 +68,17 @@ async def main():
             pass
         elif A.stills:
             for i, t in enumerate(map(float, A.stills.split(','))):
-                await shot(p, t, D / f'{i:05d}.jpg')
+                rapido = A.obturador > 1 and any(a <= t < b for a, b in F['borrao'])
+                await shot(p, t, D / f'{i:05d}.jpg', 0.5 / F['fps'] if rapido else 0)
         else:
             n = round(F['duration'] * F['fps'])
             ps = [(p, errs)] + [(lambda r: (r[0], r[2]))(await boot(b)) for _ in range(A.workers - 1)]
 
             async def run(k):
                 for i in range(k, n, A.workers):
-                    await shot(ps[k][0], i / F['fps'], D / f'{i:05d}.jpg')
+                    t = i / F['fps']
+                    rapido = A.obturador > 1 and any(a <= t < b for a, b in F['borrao'])
+                    await shot(ps[k][0], t, D / f'{i:05d}.jpg', 0.5 / F['fps'] if rapido else 0)
 
             await asyncio.gather(*[run(k) for k in range(A.workers)])
         if errs:

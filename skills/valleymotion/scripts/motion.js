@@ -943,3 +943,200 @@ function traco(svg, d, { w = 7, c = '#111' } = {}) {
   svg.append(p);
   return p;
 }
+// ===== Desenho à mão: caixas, setas e hachura com traço de quadro branco =====
+// Cada forma nasce em 3 versões quase iguais; alternar entre elas (ferve) dá vida ao traço parado.
+const tosco = {
+  // segmento em duas passadas, com pontas soltas e barriga
+  seg: (a, b, s, j) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      z = j * Math.min(1, L / 160 + 0.25),
+      n = (i) => (rnd(s + i) - 0.5) * 2 * z,
+      m = (k, i) => `${(lerp(a[0], b[0], k) + n(i)).toFixed(1)} ${(lerp(a[1], b[1], k) + n(i + 0.5)).toFixed(1)}`;
+    return `M${m(0, 1)}C${m(0.3, 2)} ${m(0.62, 3)} ${m(1, 4)}`;
+  },
+  contorno: (P, s, j, fecha = true) => {
+    const n = P.length - (fecha ? 0 : 1);
+    return [0, 1].map((v) => [...Array(n)].map((_, i) => tosco.seg(P[i], P[(i + 1) % P.length], s + v * 40 + i * 7.3, j)).join('')).join('');
+  },
+  elipse: (cx, cy, rx, ry, s, j) =>
+    [0, 1]
+      .map((v) => {
+        const a0 = rnd(s + v) * 6.28,
+          q = [...Array(19)].map((_, i) => {
+            const a = a0 + (i / 17) * 6.283;
+            return [cx + Math.cos(a) * (rx + (rnd(s + v * 9 + i * 1.7) - 0.5) * j * 1.6), cy + Math.sin(a) * (ry + (rnd(s + v * 9 + i * 2.9) - 0.5) * j * 1.6)];
+          });
+        let d = `M${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}`;
+        for (let i = 1; i < q.length - 1; i++) d += `Q${q[i][0].toFixed(1)} ${q[i][1].toFixed(1)} ${((q[i][0] + q[i + 1][0]) / 2).toFixed(1)} ${((q[i][1] + q[i + 1][1]) / 2).toFixed(1)}`;
+        return d;
+      })
+      .join(''),
+  // riscos paralelos recortados pelo polígono
+  hachura: (P, s, j, vao = 20, ang = -41) => {
+    const r = (ang * Math.PI) / 180,
+      c = Math.cos(r),
+      n = Math.sin(r),
+      Q = P.map(([x, y]) => [x * c + y * n, -x * n + y * c]),
+      y0 = Math.min(...Q.map((p) => p[1])),
+      y1 = Math.max(...Q.map((p) => p[1]));
+    let d = '',
+      k = 0;
+    for (let y = y0 + vao / 2; y < y1; y += vao, k++) {
+      const X = [];
+      Q.forEach((a, i) => {
+        const b = Q[(i + 1) % Q.length];
+        if (a[1] <= y !== b[1] <= y) X.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]));
+      });
+      X.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < X.length; i += 2) {
+        const u = (x) => [x * c - y * n, x * n + y * c];
+        d += tosco.seg(u(X[i] + 3), u(X[i + 1] - 3), s + k * 3.7, j);
+      }
+    }
+    return d;
+  },
+};
+// esboco(svg,{tipo,x,y,w,h}|{tipo:'linha'|'seta'|'poli',pts}): devolve {em(t,{at,dur}),g}. fundo: cor da hachura; solto: 0 firme, 1 à mão, 2 criança.
+function esboco(svg, o) {
+  const { tipo = 'ret', x = 0, y = 0, w = 200, h = 120, pts = null, esp = 6, cor = '#111', fundo = null, vao = 20, ang = -41, solto = 1, s = x * 0.13 + y * 0.07 + w } = o,
+    j = 4.5 * solto,
+    NS = 'http://www.w3.org/2000/svg',
+    pai = document.createElementNS(NS, 'g'),
+    q = Math.min(26, w / 6, h / 6),
+    poli =
+      pts ||
+      (tipo === 'losango'
+        ? [[x + w / 2, y], [x + w, y + h / 2], [x + w / 2, y + h], [x, y + h / 2]]
+        : tipo === 'elipse'
+          ? [...Array(28)].map((_, i) => [x + w / 2 + (Math.cos(i * 0.2244) * w) / 2, y + h / 2 + (Math.sin(i * 0.2244) * h) / 2])
+          : [[x + q, y], [x + w - q, y], [x + w, y + q], [x + w, y + h - q], [x + w - q, y + h], [x + q, y + h], [x, y + h - q], [x, y + q]]),
+    aberto = tipo === 'linha' || tipo === 'seta',
+    V = [0, 1, 2].map((v) => {
+      const g = document.createElementNS(NS, 'g'),
+        sv = s + v * 311,
+        H = fundo && !aberto ? traco(g, tosco.hachura(poli, sv, j * 0.7, vao, ang), { w: esp * 0.62, c: fundo }) : null,
+        C = [traco(g, tipo === 'elipse' ? tosco.elipse(x + w / 2, y + h / 2, w / 2, h / 2, sv, j) : tosco.contorno(poli, sv, j, !aberto), { w: esp, c: cor })];
+      if (tipo === 'seta') {
+        const b = poli[poli.length - 1],
+          a = poli[poli.length - 2],
+          r = Math.atan2(b[1] - a[1], b[0] - a[0]),
+          L = esp * 5 + 12;
+        C.push(traco(g, [-0.5, 0.5].map((z, i) => tosco.seg([b[0] - Math.cos(r + z) * L, b[1] - Math.sin(r + z) * L], b, sv + 90 + i, j * 0.5)).join(''), { w: esp, c: cor }));
+      }
+      pai.append(g);
+      return { g, H, C };
+    });
+  svg.append(pai);
+  // ferve: trocas por segundo (0 = parado)
+  const em = (t, { at = 0, dur = 0.5, ferve = 7 } = {}) => {
+    const k = clamp((t - at) / dur),
+      n = ferve ? ((Math.floor(t * ferve) % 3) + 3) % 3 : 0;
+    pai.style.display = k > 0 ? '' : 'none';
+    if (k > 0)
+      V.forEach((v, i) => {
+        v.g.style.display = i === n ? '' : 'none';
+        if (i !== n) return;
+        draw(v.C[0], E.inOut(clamp(k / (v.H ? 0.65 : v.C[1] ? 0.8 : 1))));
+        if (v.C[1]) {
+          v.C[1].style.opacity = k > 0.78 ? 1 : 0;
+          draw(v.C[1], clamp((k - 0.78) / 0.22));
+        }
+        if (v.H) {
+          v.H.style.opacity = k > 0.4 ? 1 : 0;
+          draw(v.H, clamp((k - 0.4) / 0.6));
+        }
+      });
+    return k;
+  };
+  return { em, g: pai, poli };
+}
+// quadro(svg,json,{x,y,w}): abre um arquivo .excalidraw e desenha os elementos na ordem em que a pessoa criou. .em(t,{at,dur})
+function quadro(svg, json, { x = 0, y = 0, w = 1000, fonte = "'Reenie Beanie',cursive", solto = 1, ferve = 7 } = {}) {
+  const els = json.elements.filter((e) => !e.isDeleted && e.type !== 'image'),
+    cx = (e) => (e.points ? e.points.map((p) => [e.x + p[0], e.y + p[1]]) : [[e.x, e.y], [e.x + e.width, e.y + e.height]]),
+    todos = els.flatMap(cx),
+    x0 = Math.min(...todos.map((p) => p[0])),
+    y0 = Math.min(...todos.map((p) => p[1])),
+    esc = w / (Math.max(...todos.map((p) => p[0])) - x0 || 1),
+    X = (v) => x + (v - x0) * esc,
+    Y = (v) => y + (v - y0) * esc,
+    T = { rectangle: 'ret', ellipse: 'elipse', diamond: 'losango', line: 'linha', arrow: 'seta', freedraw: 'livre' },
+    itens = els.map((e, i) => {
+      const cor = e.strokeColor || '#111',
+        esp = Math.max(3, (e.strokeWidth || 2) * esc * 1.4);
+      if (e.type === 'text') {
+        const f = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        f.setAttribute('font-size', e.fontSize * esc * 1.35);
+        f.style.fontFamily = fonte;
+        f.setAttribute('fill', cor);
+        const meio = e.textAlign === 'center';
+        f.setAttribute('text-anchor', meio ? 'middle' : 'start');
+        e.text.split('\n').forEach((l, n) => {
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+          p.setAttribute('x', X(meio ? e.x + e.width / 2 : e.x));
+          p.setAttribute('y', Y(e.y) + e.fontSize * esc * (0.95 + n * 1.25));
+          p.textContent = l;
+          f.append(p);
+        });
+        svg.append(f);
+        return { peso: 0.3 + e.text.length * 0.03, em: (t, a, d) => (f.style.clipPath = `inset(-20% ${100 - 104 * clamp((t - a) / d)}% -20% -4%)`) };
+      }
+      const pts = e.points && e.points.map((p) => [X(e.x + p[0]), Y(e.y + p[1])]);
+      if (e.type === 'freedraw') {
+        const p = traco(svg, 'M' + pts.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L'), { w: esp, c: cor });
+        return { peso: 0.6, em: (t, a, d) => (draw(p, (t - a) / d), (p.style.opacity = t > a ? 1 : 0)) };
+      }
+      const o = esboco(svg, { tipo: T[e.type] || 'ret', x: X(e.x), y: Y(e.y), w: e.width * esc, h: e.height * esc, pts, esp, cor, solto, s: i * 17.3 + 1, vao: Math.max(12, esp * 3), fundo: e.backgroundColor && e.backgroundColor !== 'transparent' ? e.backgroundColor : null });
+      return { peso: 1, em: (t, a, d) => o.em(t, { at: a, dur: d, ferve }) };
+    }),
+    tot = itens.reduce((a, b) => a + b.peso, 0);
+  return {
+    n: itens.length,
+    em(t, { at = 0, dur = 3 } = {}) {
+      let a = at;
+      itens.forEach((i) => {
+        const d = (i.peso / tot) * dur;
+        i.em(t, a, d * 1.25);
+        a += d;
+      });
+    },
+  };
+}
+// ===== Papel recortado em 2D =====
+// passo: segura cada quadro para dar cadência de stop motion. Use em seek(passo(t)) só no trecho de papel.
+const passo = (t, fps = 12) => Math.floor(t * fps + 1e-6) / fps;
+// peca(pai,{w,h,camadas:[{d,cor}]}): recorte de cartolina com fibra, borda escura fina, lábio claro do lado da luz e sombra entre camadas.
+let _pp = 0;
+function peca(pai, { x = 0, y = 0, w, h, camadas, sombra = '#5b3a1a', esp = 3 } = {}) {
+  const id = 'pp' + _pp++,
+    e = document.createElement('div');
+  e.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform-origin:50% 100%`;
+  e.innerHTML =
+    `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible"><defs><filter id="${id}" x="-20%" y="-20%" width="150%" height="150%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".55 .7" numOctaves="3" seed="${_pp}" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .5 .5 0 0 -.42" result="f"/><feComposite in="f" in2="SourceAlpha" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></defs>` +
+    camadas
+      .map(
+        (c, i) =>
+          `<g style="filter:drop-shadow(${i ? 3 : 9}px ${i ? 4 : 14}px ${i ? 3 : 12}px ${sombra}${i ? '66' : '59'})"><path d="${c.d}" fill="${c.cor}" stroke="#0004" stroke-width="${esp}" filter="url(#${id})"/><path d="${c.d}" fill="none" stroke="#fff8" stroke-width="${esp * 0.7}" transform="translate(${-esp * 0.7} ${-esp * 0.7})" style="clip-path:path('${c.d}')"/></g>`,
+      )
+      .join('') +
+    '</svg>';
+  pai.append(e);
+  return e;
+}
+// dobra: a peça se levanta da mesa girando no vinco de baixo, passa do ponto e assenta. Nada de escala nem de fade em papel.
+function dobra(el, t, { at = 0, dur = 0.8, x = 0, y = 0, r = 0, p = 1500 } = {}) {
+  const k = (t - at) / dur,
+    a = k <= 0 ? 90 : k >= 1 ? 0 : 90 * Math.exp(-5.2 * k) * Math.cos(9.5 * k) * (1 - k * k);
+  el.style.visibility = k <= 0 ? 'hidden' : 'visible';
+  el.style.transform = `perspective(${p}px) translate(${x}px,${y}px) rotate(${r}deg) rotateX(${-a}deg)`;
+  return k;
+}
+// ===== Música =====
+// pulso: 1 na batida, caindo até 0. compasso: índice da batida atual. B aceita BPM ou a lista medida pelo ritmo.py.
+const batidaEm = (t, B, ini = 0) => {
+  if (!Array.isArray(B)) return { i: Math.floor((t - ini) * (B / 60) + 1e-6), f: (((t - ini) * B) / 60) % 1 };
+  let i = -1;
+  while (i + 1 < B.length && B[i + 1] <= t) i++;
+  return { i, f: i < 0 ? 1 : clamp((t - B[i]) / ((B[i + 1] ?? B[i] + 0.5) - B[i])) };
+};
+const pulso = (t, B, { ini = 0, queda = 5 } = {}) => (t < ini ? 0 : Math.exp(-queda * batidaEm(t, B, ini).f));

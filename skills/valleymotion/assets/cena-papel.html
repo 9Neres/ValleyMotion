@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><body><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Exemplo para tres.py: um vale de papel se levanta da folha. Precisa de mundo3d.js ao lado e de `npm i three`.
+import {T,mundo,recorte,empe,arvore,casa,serra,papel,P,assenta,lerp,clamp,LUZ} from './mundo3d.js';
+const M=mundo({luz:{...LUZ['hora-dourada'],elev:33},fov:34,alcance:12}),{cena,camera}=M,sobe=[];
+const chao=new T.Mesh(new T.PlaneGeometry(120,90),papel('#a9bf86',{rep:16}));chao.rotation.x=-Math.PI/2;chao.receiveShadow=true;cena.add(chao);
+const poe=(peca,x,z,at)=>{const g=empe(peca,x,z);cena.add(g);sobe.push([k=>g.abre(assenta(k)),at,.7])};
+[['#8d5a72',-24,10,3],['#b57d88',-18,7,8],['#d8a596',-13,4.5,5]].forEach(([c,z,h,s],i)=>poe(serra(44,h,c,s,6),0,z,.3+i*.15));
+[[-3.6,-2,3.6],[3.4,-3,4.4],[5,-6,3.4],[-5.4,-6,4]].forEach(([x,z,h],i)=>poe(arvore({h,copa:['#6f9468','#547d5f'][i%2],tipo:i%3?'redonda':'pinheiro'}),x,z,.6+i*.12));
+const lar=casa({w:3,h:1.9,p:2.4});lar.position.set(0,.02,-1.6);cena.add(lar);sobe.push([k=>lar.abre(k),.9,1]);
+const sol=recorte({d:'M-100 0A100 100 0 1 0 100 0A100 100 0 1 0-100 0Z',cor:'#d8512f',aceso:true});cena.add(sol);
+window.quadro=t=>{const k=P(t,.1,1.2);sobe.forEach(([f,at,d])=>f(clamp((t-at)/d)));
+ M.olha(Math.sin(t*.8)*.3,lerp(22,3,k),lerp(.02,14,k),0,lerp(0,3,k),lerp(0,-3,k));M.foco(0,0,-3);
+ sol.position.set(lerp(0,3,k),lerp(.3,8,k),lerp(0,-28,k));sol.scale.setScalar(lerp(.4,2,k));sol.lookAt(camera.position);M.pinta();return{sol:M.marca(sol,sol.scale.x)}};
+window.pronto=true;
+</script>

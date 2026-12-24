@@ -19,6 +19,9 @@ description: Edita vídeos e cria motion graphics para Instagram, TikTok, Linked
 | Lançar um produto | `Monte um motion de lançamento para o LinkedIn com este texto.` | `Make a launch motion video for LinkedIn from this copy.` |
 | Usar fotos | `Transforme estas 10 fotos em uma retrospectiva.` | `Turn these 10 photos into a recap video.` |
 | Ensinar algo | `Transforme esta gravação de tela em um tutorial curto.` | `Turn this screen recording into a short tutorial.` |
+| Divulgar um site | `Faça a propaganda deste site: https://...` | `Make an ad for this website: https://...` |
+| Explicar um processo | `Explique como funciona com desenho à mão.` | `Explain how it works with hand-drawn sketches.` |
+| Cena de blocos | `Mostre estes passos numa mesa de tijolos de montar.` | `Show these steps on a table made of toy bricks.` |
 | Fazer a capa | `Faça a capa deste reel.` | `Design the cover for this reel.` |
 
 ## O que vem no vídeo
@@ -28,7 +31,8 @@ description: Edita vídeos e cria motion graphics para Instagram, TikTok, Linked
 - **Legenda animada**, 1 a 3 palavras por vez.
 - **Transições** em que um elemento passa de uma cena para a outra.
 - **Telas, logos e fotos reais** do que está sendo citado.
-- **3D com Blender**, só quando já está instalado e a cena pede.
+- **Desenho à mão e mundos em 3D** (tijolos de montar, papel, maquete), quando a ideia pede.
+- **3D com Blender**, só quando já está instalado.
 
 Tudo é feito por código. Para mudar um corte, uma frase ou uma cor, é só pedir.
 
@@ -50,14 +54,15 @@ O que faz esse estilo funcionar: **uma ideia por vez, um elemento que nunca morr
 
 ## Fluxo
 
-0. **Há Blender?** Rode `python3 <skill>/scripts/blender3d.py --checar`. Código 0: 3D liberado, leia `references/blender.md`. Código 3: filme todo em 2D. **Nunca instale o Blender nem `bpy`** e não pare o trabalho por causa disso.
+0. **Há Blender?** Rode `python3 <skill>/scripts/blender3d.py --checar`. Código 0: 3D liberado, leia `references/blender.md`. Código 3: sem Blender; se a cena pedir 3D, veja `references/mundos-3d.md` (three.js), senão faça em 2D. **Nunca instale o Blender nem `bpy`** e não pare o trabalho por causa disso.
 0b. **Que material chegou?** Vídeo filmado ou gravação de tela: leia `references/edicao.md` e assista a tudo com `clipe.py ver` antes do roteiro. Fotos: `references/montagem-de-fotos.md`. Se alguém fala no vídeo ou há áudio gravado, leia também `references/locucao.md`: a fala dita os cortes. Sem fala, o ritmo vem dos cortes e da batida; **não crie narração se o usuário não pediu**.
+0b2. **Que tipo de pedido é?** Propaganda de um site: `references/site-para-video.md`. Processo, traço de quadro branco ou arquivo do Excalidraw: `references/desenho-a-mao.md`. Lugar em 3D, papel ou tijolos: `references/mundos-3d.md`. Filme sem voz guiado pela música: `references/tomada-unica.md`.
 0c. **Escolha o mundo e o recurso de cada frase** (filme, preto ou papel; foto, app, traço ou 3D) pelas tabelas do estilo da casa. Minimalismo e 2D são o ponto de partida; 3D precisa de motivo.
 1. **Briefing.** Descubra produto, mensagem única, duração, formato, marca (cor, fonte, logo) e materiais. Se faltar algo secundário, escolha e avise. Não invente números, depoimentos ou funções do produto.
 2. **Roteiro em batidas.** Leia `references/principios.md` e escreva a tabela abaixo antes de qualquer código. É barato mudar aqui.
 3. **Direção de arte.** Leia `references/direcao.md`. Para filme conceitual com um só símbolo, leia também `references/forma-e-materiais.md`. Para montagem com fotos do usuário, `references/montagem-de-fotos.md`. Se o filme cita app, marca, produto ou integração (MCP, plataformas), `references/apps-reais.md`: tudo que é citado aparece com a imagem real.
 4. **Imagens.** Tudo que a fala cita e existe aparece de verdade, com material do usuário ou aprovado por ele: leia `references/fotos-reais.md`.
-5. **Animação.** Monte `film.html` com `scripts/motion.js` e `assets/base.css`. Leia `references/transicoes.md` para receitas; `assets/exemplo-da-casa.html` (25 s, vertical, com voz, foto, papel e 3D) é o modelo a seguir; troque fotos, fala e tempos. Também há `assets/exemplo.html` (9 s, tipografia e interface) e `assets/exemplo-metamorfose.html` (10 s, pontos de luz, metamorfose e som por gesto) e `assets/exemplo-materiais.html` (9 s, um objeto em várias matérias, 3D ou 2D), que são filmes completos.
+5. **Animação.** Monte `film.html` com `scripts/motion.js` e `assets/base.css`. Leia `references/transicoes.md` para receitas; `assets/exemplo-da-casa.html` (25 s, vertical, com voz, foto, papel e 3D) é o modelo a seguir; troque fotos, fala e tempos. Também há `assets/exemplo.html` (9 s, tipografia e interface) e `assets/exemplo-metamorfose.html` (10 s, pontos de luz, metamorfose e som por gesto) e `assets/exemplo-materiais.html` (9 s, um objeto em várias matérias, 3D ou 2D) e `assets/exemplo-desenho.html` (6 s, desenho à mão e arquivo do Excalidraw), que são filmes completos.
 6. **Som, por último.** Com a imagem resolvida, leia `references/som.md`: `cues` com 5-7 efeitos e trilha com `trilha.py`, se o vídeo pedir. Para ajustar só o som depois, use `--som-em`.
 7. **Storyboard, depois render.** A folha de stills é o storyboard. Com o usuário presente e filme acima de 20 s, mostre-a e pergunte o que mudar antes do render final; se ele pediu o vídeo direto, siga.
 8. **Capa.** Para Reels, ofereça a capa e siga `references/capa.md`.
@@ -107,6 +112,10 @@ Estilo da casa: `grupos(W)` + `legenda(el,t,G,{modo,y,esconde})` · `look(cv,t,'
 
 Sobre imagem ou 3D, num `<canvas>`: `wipe(cv)` · `frames(pasta,{fallback})` sequência do Blender com reserva em 2D · `image(cv,im,{s,x,y,o,dark})` · `slices` fatias · `popart` serigrafia · `tunnel` anéis · `pixelart` · `sweep(el,k)` luz passando na letra. Fotos: `load({a:'a.jpg'})` · `photo(cv,im,{fx,fy,fw,x,y,w,push})` encaixe pelo ponto focal · `swap(t,at)` + `smear(cv,k,'x'|'y')` troca em riscas · `shred` rasgo · `grade(cv,t)` tratamento único. Se usar `frames` ou `load`, defina `FILM.ready`.
 
+Desenho à mão: `esboco(svg,{tipo,x,y,w,h,pts,fundo})` e `.em(t,{at,dur,ferve})` · `quadro(svg,json,{x,y,w})` abre um arquivo `.excalidraw`. Papel em 2D: `peca(pai,{w,h,camadas})` recorte com camadas · `dobra(el,t,{at,dur})` peça que se levanta · `passo(t,12)` cadência de stop motion. Música: `pulso(t,B)` e `batidaEm(t,B)`, com BPM ou a lista do `ritmo.py`. Borrão real: `FILM.borrao=[[de,ate]]`.
+
+Arquivos à parte: `scripts/tijolos.py` mesa de tijolos no Blender (`desenho`, `seta`, `pilha`, `onda`, `mosaico`, `fotos`, `foco`, `camera`) · `scripts/mundo3d.js` cena three.js fotografada pelo `tres.py`.
+
 Fonte em canvas (`ptsOf`) só depois de carregada: crie as formas na primeira chamada de `seek`, não no topo do script, e chame `document.fonts.load(...)` antes.
 
 Não use `Math.random`, `Date`, `setTimeout`, transições CSS ou `<video>` tocando (use `clip`): o render salta entre quadros em paralelo e o resultado pisca. `seek(t)` precisa dar o mesmo quadro em qualquer ordem.
@@ -128,7 +137,7 @@ python3 <skill>/scripts/render.py film.html filme.mp4 [--music trilha.mp3 | --no
 python3 <skill>/scripts/render.py film.html novo.mp4 --som-em filme.mp4   # troca só o som, em segundos
 ```
 
-Vídeo filmado: `scripts/clipe.py ver | cortar`. Fala gravada: `scripts/voz.py limpar | cortar | tratar | palavras | mixar`. Trilha: `scripts/trilha.py`. Capa: `scripts/capa.py capa.html capa.png`. Logos oficiais: `scripts/logos.py github notion --sai logos`.
+Vídeo filmado: `scripts/clipe.py ver | cortar`. Fala gravada: `scripts/voz.py limpar | cortar | tratar | palavras | mixar`. Trilha: `scripts/trilha.py`. Ritmo: `scripts/ritmo.py musica | conferir`. Site: `scripts/site.py`. Mundo 3D sem Blender: `scripts/tres.py`. Capa: `scripts/capa.py capa.html capa.png`. Logos oficiais: `scripts/logos.py github notion --sai logos`.
 
 Requer Python com `playwright` e `numpy`, Chromium e `ffmpeg`. Blender é opcional.
 
