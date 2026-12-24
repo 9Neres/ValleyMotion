@@ -32,7 +32,8 @@ A edição é feita por código, sem abrir editor. Para mudar um corte, uma fras
 
 Opcionais:
 
-- Blender, para objetos 3D. A skill só usa se já estiver instalado. Sem ele, o vídeo sai em 2D.
+- Blender, para 3D realista. A skill só usa se já estiver instalado.
+- `three`, pelo npm, para cenas 3D sem Blender. Não precisa de placa de vídeo.
 - `sherpa-onnx` e um modelo de fala, para a legenda acompanhar quem fala no vídeo.
 - [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet/releases), para tirar o ruído da voz. Baixe o `deep-filter` do seu sistema e deixe no PATH. Sem ele, a skill usa um filtro mais simples.
 
@@ -86,6 +87,9 @@ Crie um teaser vertical para o meu app usando estas telas.
 Monte um motion de lançamento para o LinkedIn com este texto.
 Transforme estas 10 fotos em uma retrospectiva.
 Transforme esta gravação de tela em um tutorial curto.
+Faça a propaganda deste site: https://exemplo.com
+Explique meu processo com desenho à mão.
+Mostre estes passos numa mesa de tijolos de montar.
 Faça a capa deste reel.
 ```
 
@@ -109,6 +113,10 @@ O padrão visual está em [estilo-da-casa.md](./skills/valleymotion/references/e
 | --- | --- |
 | `clipe.py` | Mostra os trechos de um vídeo gravado, corta e leva para a edição. |
 | `motion.js` | Motor de edição e animação: corte, câmera, filtro, texto, legenda, transição, rabisco, partículas e 3D. |
+| `tijolos.py` | Mesa de tijolos de montar no Blender: objetos, setas, onda da voz, mosaico e fotos. |
+| `mundo3d.js` e `tres.py` | Cenas 3D de papel, maquete e tijolos, sem Blender. |
+| `site.py` | Tira de um site as telas, textos, cores, fontes e logo para o vídeo. |
+| `ritmo.py` | Mede a batida da música e confere se o vídeo tem ritmo. |
 | `render.py` | Renderiza o vídeo em MP4 ou em uma folha de quadros para conferência. |
 | `logos.py` | Baixa logos oficiais em SVG. |
 | `capa.py` | Gera a capa do Reel e a prévia no corte do perfil. |
@@ -124,10 +132,13 @@ O padrão visual está em [estilo-da-casa.md](./skills/valleymotion/references/e
 | `exemplo.html` | Tipografia e interface, 9 s. |
 | `exemplo-metamorfose.html` | Pontos de luz e um objeto que muda de forma, 10 s. |
 | `exemplo-materiais.html` | O mesmo objeto em vários materiais, em 3D ou 2D, 9 s. |
+| `exemplo-desenho.html` | Desenho à mão e arquivo do Excalidraw animados, 6 s. |
+| `cena-papel.html` | Vale de papel que se levanta da folha, para o `tres.py`. |
+| `cena-tijolos.py` | Mesa de tijolos com cinco estações, para o Blender, 8 s. |
 
 ## Privacidade
 
-Os scripts rodam no seu ambiente e não enviam seus vídeos, fotos ou áudios para nenhum servidor. O que eles baixam: fontes e logos pelo npm. O agente que você usa vê o material que abrir, conforme a política dele.
+Os scripts rodam no seu ambiente e não enviam seus vídeos, fotos ou áudios para nenhum servidor. O que eles baixam: fontes, logos e `three` pelo npm. O `site.py` abre só o endereço que você passar. O agente que você usa vê o material que abrir, conforme a política dele.
 
 ## Estrutura
 
@@ -159,6 +170,18 @@ ValleyMotion
 | [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Limpeza do ruído da voz, opcional |
 | [Fontsource](https://fontsource.org/) | Fontes dos exemplos |
 | [Iconify](https://iconify.design/) e [Simple Icons](https://simpleicons.org/) | Logos em SVG |
+
+## Inspirações
+
+Estudamos estes projetos para as cenas novas. O código daqui foi escrito do zero.
+
+| Projeto | O que aprendemos |
+| --- | --- |
+| [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT) | Traço à mão e o formato `.excalidraw` |
+| [World Taste](https://github.com/StarKnightt/world-taste) (MIT) | Direção de arte para mundos 3D |
+| [Papercraft](https://github.com/xikhar/papercraft) (MIT) | Mundos de papel dobrado |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0) | Do site ao vídeo |
+| [Onetake](https://github.com/feitangyuan/onetake) (PolyForm Noncommercial) | Só ideias gerais de tomada única; nenhum código ou texto usado |
 
 ## Como contribuir
 

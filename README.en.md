@@ -34,7 +34,8 @@ The skill files are written in Portuguese, but the agent talks to you and writes
 
 Optional:
 
-- Blender, for 3D objects. The skill only uses it if it is already installed. Without it, the video is made in 2D.
+- Blender, for realistic 3D. The skill only uses it if it is already installed.
+- `three`, from npm, for 3D scenes without Blender. No graphics card needed.
 - `sherpa-onnx` and a speech model, so captions follow the person speaking in the video.
 - [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet/releases), to remove noise from the voice. Download `deep-filter` for your system and put it on your PATH. Without it, the skill uses a simpler filter.
 
@@ -88,6 +89,9 @@ Create a vertical teaser for my app using these screens.
 Make a launch motion video for LinkedIn from this copy.
 Turn these 10 photos into a recap video.
 Turn this screen recording into a short tutorial.
+Make an ad for this website: https://example.com
+Explain my process with hand-drawn sketches.
+Show these steps on a table made of toy bricks.
 Design the cover for this reel.
 ```
 
@@ -111,6 +115,10 @@ The visual standard is in [estilo-da-casa.md](./skills/valleymotion/references/e
 | --- | --- |
 | `clipe.py` | Shows the parts of a recorded video, cuts them and brings them into the edit. |
 | `motion.js` | Editing and animation engine: cuts, camera, grading, text, captions, transitions, sketches, particles and 3D. |
+| `tijolos.py` | Toy brick table in Blender: objects, arrows, voice wave, mosaic and photos. |
+| `mundo3d.js` and `tres.py` | 3D scenes in paper, scale models and bricks, without Blender. |
+| `site.py` | Takes screens, copy, colors, fonts and logo from a website for the video. |
+| `ritmo.py` | Measures the beat of a track and checks whether the video has rhythm. |
 | `render.py` | Renders the video to MP4 or to a sheet of frames for review. |
 | `logos.py` | Downloads official logos as SVG. |
 | `capa.py` | Creates the Reel cover and a preview of the profile crop. |
@@ -126,10 +134,13 @@ The visual standard is in [estilo-da-casa.md](./skills/valleymotion/references/e
 | `exemplo.html` | Typography and interface, 9 s. |
 | `exemplo-metamorfose.html` | Points of light and an object that changes shape, 10 s. |
 | `exemplo-materiais.html` | The same object in several materials, in 3D or 2D, 9 s. |
+| `exemplo-desenho.html` | Animated hand-drawn sketch and Excalidraw file, 6 s. |
+| `cena-papel.html` | Paper valley that rises from the sheet, for `tres.py`. |
+| `cena-tijolos.py` | Toy brick table with five stops, for Blender, 8 s. |
 
 ## Privacy
 
-The scripts run in your environment and do not send your videos, photos or audio to any server. What they download: fonts and logos from npm. The agent you use sees the material it opens, under its own policy.
+The scripts run in your environment and do not send your videos, photos or audio to any server. What they download: fonts, logos and `three` from npm. `site.py` opens only the address you give it. The agent you use sees the material it opens, under its own policy.
 
 ## Structure
 
@@ -161,6 +172,18 @@ ValleyMotion
 | [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Voice noise removal, optional |
 | [Fontsource](https://fontsource.org/) | Fonts used in the examples |
 | [Iconify](https://iconify.design/) and [Simple Icons](https://simpleicons.org/) | Logos as SVG |
+
+## Inspiration
+
+We studied these projects for the new scenes. The code here was written from scratch.
+
+| Project | What we learned |
+| --- | --- |
+| [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT) | Hand-drawn strokes and the `.excalidraw` format |
+| [World Taste](https://github.com/StarKnightt/world-taste) (MIT) | Art direction for 3D worlds |
+| [Papercraft](https://github.com/xikhar/papercraft) (MIT) | Folded paper worlds |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0) | From website to video |
+| [Onetake](https://github.com/feitangyuan/onetake) (PolyForm Noncommercial) | General one-take ideas only; no code or text used |
 
 ## Contributing
 

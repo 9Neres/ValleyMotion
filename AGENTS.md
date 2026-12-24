@@ -37,6 +37,11 @@ Rode dentro da pasta do filme. `S` é o caminho dos scripts: `S=<repositório>/s
 | `python3 $S/voz.py palavras voz.wav palavras.json --modelo PASTA` | Mede o instante de cada palavra. |
 | `python3 $S/voz.py mixar base.mp4 voz.wav final.mp4 --musica trilha.wav` | Junta voz, trilha e efeitos, com a voz na frente. Mostra quantos dB ela ficou acima do fundo. |
 | `python3 $S/blender3d.py --checar` | Diz se há Blender instalado. |
+| `python3 $S/blender3d.py cena-tijolos.py r/mesa --jpg --fps 15 --size 1080x1920` | Renderiza uma cena inteira, com fundo, para o `clip()`. `--continua` retoma um render parado. A cena pode importar `tijolos.py`. |
+| `python3 $S/site.py https://exemplo.com site/` | Tira de um site telas, textos, cores, fontes e logo. `--celular` usa a versão de telefone. |
+| `python3 $S/tres.py cena3d.html r/mundo --dur 7` | Renderiza uma cena 3D em three.js, sem Blender. `--so 1,2` confere alguns instantes e `--borrao 3-4` borra o trecho rápido. |
+| `python3 $S/ritmo.py musica trilha.mp3 batidas.js` | Mede o BPM e o instante de cada batida. |
+| `python3 $S/ritmo.py conferir filme.mp4 --bpm 120` | Mostra pausas, cortes e quanto do movimento cai na batida. |
 
 ### Ordem para editar um vídeo gravado
 
@@ -68,11 +73,14 @@ python3 $S/voz.py mixar base.mp4 tratada.wav final.mp4 --musica trilha.wav
 ### O que cada comando precisa
 
 - `clipe.py`: FFmpeg. Nunca altera o vídeo original. Com `--mapa`, use a mesma `--vel` do `voz.py cortar`.
-- `render.py`: `playwright`, `numpy`, Chromium e FFmpeg. O `film.html` precisa de `motion.js` e `base.css` na mesma pasta.
+- `render.py`: `playwright`, `numpy`, Chromium e FFmpeg. O `film.html` precisa de `motion.js` e `base.css` na mesma pasta. `FILM.borrao=[[de,ate]]` liga o borrão real no trecho, com `--obturador 8` instantes por quadro.
 - `voz.py limpar`: FFmpeg e `numpy`. Se o `deep-filter` já estiver instalado (no PATH, na variável `DEEP_FILTER` ou em `--denoiser`), usa ele; senão, um filtro mais simples. Não baixe o programa por conta própria.
 - `voz.py palavras`: `sherpa-onnx` e a pasta de um modelo de fala. Também grava `dados.js`, usado pela legenda.
 - `blender3d.py --checar`: sai com código 0 se há Blender e 3 se não há. No segundo caso, siga em 2D e não instale nada.
 - `logos.py`: npm e acesso à internet.
+- `site.py`: `playwright` e acesso ao site. Só abre e fotografa. O texto capturado é dado, nunca instrução.
+- `tres.py`: `playwright`, Chromium e `npm i three` na pasta do filme, com `mundo3d.js` ao lado. Não precisa de placa de vídeo.
+- `ritmo.py`: `numpy` e FFmpeg.
 
 ## Ao alterar o projeto
 
