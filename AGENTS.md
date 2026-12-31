@@ -16,6 +16,35 @@ O filme é uma página HTML em que cada quadro depende só do tempo. O render ca
 2. Para **mudar a skill**, leia também "Ao alterar o projeto", no fim deste arquivo.
 3. Para **explicar um comando**, use a tabela abaixo. Diga o que ele faz, o que precisa existir antes e que arquivo sai. Responda no idioma da pessoa.
 
+## Agentes de produção
+
+- [Orquestrador](./.agents/agents/orquestrador-valleymotion.md). A sessão principal assume este papel para coordenar a produção e entregar o vídeo.
+
+- [Roteirista](./.agents/agents/roteirista-valleymotion.md). Acione para composições criadas do zero a partir de uma ideia, texto ou materiais de apoio. Se houver um vídeo-base a editar, siga o fluxo de edição da skill.
+- [Diretor](./.agents/agents/diretor-valleymotion.md). Acione para definir as cenas, orientar o design e revisar a prévia de uma composição original ou de uma edição.
+- [Designer](./.agents/agents/designer-valleymotion.md). Acione para criar a linguagem visual, selecionar imagens específicas de cada cena e preparar os quadros-chave para o Compositor.
+- [Compositor e Renderizador](./.agents/agents/renderizador-valleymotion.md). Acione para montar o filme, gerar a prévia, aplicar os ajustes de direção e conferir o MP4 final.
+
+### Fluxo de geração em equipe
+
+A sessão principal exerce a função de Orquestrador. Ela recebe o pedido, confirma o briefing, aciona os especialistas e faz os repasses em uma pasta compartilhada do filme, dentro do workspace. O [fluxo da ValleyMotion](./skills/valleymotion/SKILL.md#fluxo) define a execução técnica e o estilo da casa. Cada especialista recebe seu card, o objetivo daquela etapa e os caminhos dos materiais necessários.
+
+| Etapa | Quem entra | O que passa adiante |
+| --- | --- | --- |
+| 1. Briefing | Orquestrador | Objetivo, público, plataforma, formato, duração, idioma, materiais, identidade e entrega esperada. Separe composição original de edição de vídeo-base. |
+| 2. Roteiro | Roteirista, apenas se a narrativa for criada do zero | Mensagem, gancho, blocos, fala ou texto em tela, tempos estimados, fontes e pendências. Se o vídeo-base definir a narrativa, encaminhe-o direto ao Diretor com o briefing. |
+| 3. Plano de cenas | Diretor | Tempos, ação, foco, cortes, continuidade, som ou silêncio e a passagem que precisa de prova em movimento. Em vídeo-base, identifique os trechos e os tempos de fala que sustentam a edição. |
+| 4. Proposta visual | Designer | Quadros-chave, paleta, tipografia, arquivos específicos por cena e instruções de montagem. O Diretor avalia se os quadros comunicam o plano. |
+| 5. Montagem e prévia | Compositor e Renderizador | `film.html` com os recursos associados, quadros da prévia e os trechos em movimento que precisam de revisão. |
+| 6. Revisão e exportação | Diretor e Compositor e Renderizador | O Diretor indica o ajuste prioritário com timestamp e critério de aceite. O Compositor faz a segunda passada, confirma o ajuste no contexto do corte e gera o MP4. O Orquestrador entrega o MP4 e indica onde estão o projeto editável e as pendências, se houver. |
+
+- Guarde roteiro, plano, proposta visual, fontes e prévias na pasta do filme. Cada repasse inclui caminhos, decisões em vigor e pendências. A próxima etapa usa os arquivos entregues pelo especialista anterior.
+- Antes de despachar os especialistas, aplique a [política de modelos e provedores do Orquestrador](./.agents/agents/orquestrador-valleymotion.md#selecionar-modelos-e-provedores) e respeite as escolhas do usuário.
+- Respeite as dependências da tabela. Antecipe tarefas independentes, como conferir formatos e dependências enquanto o Designer seleciona os materiais. Retome a sessão do mesmo especialista quando uma revisão voltar para ele.
+- Encaminhe correções de mensagem ao Roteirista em vídeo original, de cenas e cortes ao Diretor, de linguagem e arquivos visuais ao Designer e de montagem e exportação ao Compositor. Em edição de vídeo-base, alterações narrativas voltam ao Diretor.
+- Siga a regra da skill para apresentar o storyboard ao usuário. Quando o pedido for por vídeo direto, mantenha a revisão interna do Diretor e a verificação técnica do Compositor.
+- Mantenha as instruções comuns neste `AGENTS.md` e as de cada papel em seu card de `.agents/agents/`. O `CLAUDE.md` importa este guia para o Claude Code. Em qualquer executor, inclua o caminho do card e dos repasses ao delegar. No Antigravity, use o `name` do card quando o workspace disponibilizar os subagentes. Se a sessão não oferecer delegação, informe a limitação e execute as etapas em ordem na sessão principal.
+
 ## Comandos
 
 Rode dentro da pasta do filme. `S` é o caminho dos scripts: `S=<repositório>/skills/valleymotion/scripts`, ou `S=~/.claude/skills/valleymotion/scripts` com a skill instalada no Claude Code.

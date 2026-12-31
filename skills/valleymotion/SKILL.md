@@ -54,6 +54,8 @@ O que faz esse estilo funcionar: **uma ideia por vez, um elemento que nunca morr
 
 ## Fluxo
 
+Se o workspace tiver os cards ValleyMotion, siga o fluxo de geração em equipe do AGENTS.md da raiz. A sessão principal coordena os especialistas e usa as etapas técnicas abaixo.
+
 0. **Há Blender?** Rode `python3 <skill>/scripts/blender3d.py --checar`. Código 0: 3D liberado, leia `references/blender.md`. Código 3: sem Blender; se a cena pedir 3D, veja `references/mundos-3d.md` (three.js), senão faça em 2D. **Nunca instale o Blender nem `bpy`** e não pare o trabalho por causa disso.
 0b. **Que material chegou?** Vídeo filmado ou gravação de tela: leia `references/edicao.md` e assista a tudo com `clipe.py ver` antes do roteiro. Fotos: `references/montagem-de-fotos.md`. Se alguém fala no vídeo ou há áudio gravado, leia também `references/locucao.md`: a fala dita os cortes. Sem fala, o ritmo vem dos cortes e da batida; **não crie narração se o usuário não pediu**.
 0b2. **Que tipo de pedido é?** Propaganda de um site: `references/site-para-video.md`. Processo, traço de quadro branco ou arquivo do Excalidraw: `references/desenho-a-mao.md`. Lugar em 3D, papel ou tijolos: `references/mundos-3d.md`. Filme sem voz guiado pela música: `references/tomada-unica.md`.

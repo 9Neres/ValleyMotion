@@ -43,15 +43,6 @@ Ferramenta: `morph()`. Exemplo completo: `assets/exemplo-metamorfose.html`.
 ## Escala épica: pontos de luz
 `particles()` faz os mesmos milhares de pontos virarem texto, número, gráfico, mapa ou objeto. Funciona para abertura, virada e assinatura; cansa como linguagem única. Fundo escuro, uma cor, 15-40 mil pontos em 1080p; formas cheias e fontes pesadas leem melhor que linha fina. Cada forma fica reconhecível, parada, por 0,5 s ou mais.
 
-## Partir de uma referência
-Meça antes de imitar, e copie **ritmo e técnica**, não composição, texto ou marca:
-```bash
-ffmpeg -i ref.mp4 -vf "select='gt(scene,0.3)',showinfo" -f null - 2>&1 | grep -o 'pts_time:[0-9.]*'   # cortes
-ffmpeg -i ref.mp4 -af ebur128 -f null - 2>&1 | tail -8                                               # volume
-ffmpeg -ss 2 -t 1 -i ref.mp4 -vf "fps=15,scale=320:-1,tile=5x3" -frames:v 1 passagem.png              # quadro a quadro
-```
-Anote: duração média do plano, quantos planos no gancho, cores, tamanho do texto, onde caem os impactos. No fim, meça o seu filme do mesmo jeito e compare os números.
-
 ## Diagnóstico
 | Parece... | Causa provável | Ajuste |
 |---|---|---|

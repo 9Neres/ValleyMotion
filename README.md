@@ -79,6 +79,8 @@ As mudanças de cada versão ficam em [Releases](https://github.com/9Neres/Valle
 
 ## Executando
 
+No repositório, a sessão principal coordena roteiro, direção, design e render conforme o [fluxo de geração em equipe](./AGENTS.md#fluxo-de-geração-em-equipe).
+
 Peça ao agente em linguagem normal. Exemplos:
 
 ```text
@@ -159,7 +161,7 @@ ValleyMotion
     └── assets                 CSS base, exemplos e cenas 3D
 ```
 
-## Referências
+## Ferramentas
 
 | Peça | Papel |
 | --- | --- |
@@ -170,18 +172,6 @@ ValleyMotion
 | [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Limpeza do ruído da voz, opcional |
 | [Fontsource](https://fontsource.org/) | Fontes dos exemplos |
 | [Iconify](https://iconify.design/) e [Simple Icons](https://simpleicons.org/) | Logos em SVG |
-
-## Inspirações
-
-Estudamos estes projetos para as cenas novas. O código daqui foi escrito do zero.
-
-| Projeto | O que aprendemos |
-| --- | --- |
-| [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT) | Traço à mão e o formato `.excalidraw` |
-| [World Taste](https://github.com/StarKnightt/world-taste) (MIT) | Direção de arte para mundos 3D |
-| [Papercraft](https://github.com/xikhar/papercraft) (MIT) | Mundos de papel dobrado |
-| [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0) | Do site ao vídeo |
-| [Onetake](https://github.com/feitangyuan/onetake) (PolyForm Noncommercial) | Só ideias gerais de tomada única; nenhum código ou texto usado |
 
 ## Como contribuir
 
