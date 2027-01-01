@@ -79,6 +79,22 @@ npx skills update valleymotion -g
 
 Changes in each version are listed in [Releases](https://github.com/9Neres/ValleyMotion/releases).
 
+## Production with subagents
+
+Open the repository in the **terminal or desktop app** for Claude Code or Codex. Both offer native subagents. Orca is optional for monitoring sessions and coordinating work across agent tools. [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) · [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+
+| Role | Responsibility |
+| --- | --- |
+| Orchestrator | The main session takes the brief, delegates each stage, routes revisions, and delivers the result. |
+| Scriptwriter | Develops the hook, message, and sequence for an original story. Edits built around existing footage start with the Director. |
+| Director | Plans the scenes, sets pacing and continuity, and reviews the preview. |
+| Designer | Defines the visual style, prepares key frames, and selects the material for each scene. |
+| Compositor and Renderer | Assembles the film, generates the preview, applies revisions, and exports the MP4. |
+
+[AGENTS.md](./AGENTS.md#fluxo-de-geração-em-equipe) defines the handoffs and points to the shared role cards. The main session includes the card when delegating. Available models and providers depend on the agent tool. In a session without delegation, the main session can run the stages in order.
+
+> Use ValleyMotion and follow the multi-agent workflow in AGENTS.md to create a 20-second vertical Reel explaining how an eclipse works. Deliver the MP4 and the editable project.
+
 ## Usage
 
 Ask your agent in plain language. Examples:
@@ -161,7 +177,7 @@ ValleyMotion
     └── assets                 base CSS, examples and 3D scenes
 ```
 
-## References
+## Tools
 
 | Tool | Role |
 | --- | --- |
@@ -172,18 +188,6 @@ ValleyMotion
 | [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) | Voice noise removal, optional |
 | [Fontsource](https://fontsource.org/) | Fonts used in the examples |
 | [Iconify](https://iconify.design/) and [Simple Icons](https://simpleicons.org/) | Logos as SVG |
-
-## Inspiration
-
-We studied these projects for the new scenes. The code here was written from scratch.
-
-| Project | What we learned |
-| --- | --- |
-| [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT) | Hand-drawn strokes and the `.excalidraw` format |
-| [World Taste](https://github.com/StarKnightt/world-taste) (MIT) | Art direction for 3D worlds |
-| [Papercraft](https://github.com/xikhar/papercraft) (MIT) | Folded paper worlds |
-| [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0) | From website to video |
-| [Onetake](https://github.com/feitangyuan/onetake) (PolyForm Noncommercial) | General one-take ideas only; no code or text used |
 
 ## Contributing
 
