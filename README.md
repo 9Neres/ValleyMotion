@@ -77,9 +77,23 @@ npx skills update valleymotion -g
 
 As mudanças de cada versão ficam em [Releases](https://github.com/9Neres/ValleyMotion/releases).
 
-## Executando
+## Produção com subagentes
 
-No repositório, a sessão principal coordena roteiro, direção, design e render conforme o [fluxo de geração em equipe](./AGENTS.md#fluxo-de-geração-em-equipe).
+Abra o repositório no **terminal ou no app de desktop** do Claude Code ou do Codex. Ambos oferecem subagentes nativos. O Orca é opcional para acompanhar sessões e coordenar despachos entre executores. [Subagentes do Claude Code](https://code.claude.com/docs/en/sub-agents) · [Subagentes do Codex](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+
+| Papel | Responsabilidade |
+| --- | --- |
+| Orquestrador | A sessão principal recebe o briefing, despacha as etapas, encaminha ajustes e entrega o resultado. |
+| Roteirista | Cria o gancho, a mensagem e a sequência quando a narrativa nasce do zero. A edição de um vídeo-base começa no Diretor. |
+| Diretor | Planeja as cenas, define ritmo e continuidade e revisa a prévia. |
+| Designer | Define a linguagem visual, prepara os quadros-chave e seleciona os materiais de cada cena. |
+| Compositor e Renderizador | Monta o filme, gera a prévia, aplica os ajustes e exporta o MP4. |
+
+O [AGENTS.md](./AGENTS.md#fluxo-de-geração-em-equipe) define os repasses e aponta para os cards compartilhados. A sessão principal inclui o card no despacho. Os modelos e provedores disponíveis dependem do executor. Em uma sessão sem delegação, a sessão principal pode executar as etapas em ordem.
+
+> Use a ValleyMotion e siga o fluxo multiagente do AGENTS.md para criar um Reel vertical de 20 segundos sobre como funciona um eclipse. Entregue o MP4 e o projeto editável.
+
+## Executando
 
 Peça ao agente em linguagem normal. Exemplos:
 
